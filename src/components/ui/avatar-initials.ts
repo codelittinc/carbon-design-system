@@ -10,7 +10,7 @@ const ASIDES = /<[^>]*>|\([^)]*\)/gu;
 /** A trailing suffix that is not the family name ("Jr.", "III", "3rd", "PhD"). */
 const SUFFIX = /^(jr|sr|ii|iii|iv|phd|md|mba|cpa|rn|dds|esq)$/iu;
 /** A leading title that is not the given name ("Dr.", "Mrs", "Prof"). */
-const TITLE = /^(dr|mr|mrs|ms|mx|miss|prof|rev|sir|dame)$/iu;
+const TITLE = /^(dr|dra|mr|mrs|ms|mx|miss|prof|rev|sir|dame|sr|sra|srta)$/iu;
 /** A word as the suffix and title checks see it: letters and digits only. */
 const key = (word: string) => word.replace(/[^\p{L}\p{N}]/gu, "");
 /**
@@ -21,8 +21,11 @@ const key = (word: string) => word.replace(/[^\p{L}\p{N}]/gu, "");
  */
 const FIRST_CHARACTER = /^\P{M}\p{M}*/u;
 
+/** Viramas (Devanagari, Bengali, Gurmukhi, …): a dead consonant is not an initial. */
+const TRAILING_VIRAMA = /[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D\u0DCA]+$/u;
+
 function firstGrapheme(text: string): string {
-  return text.match(FIRST_CHARACTER)?.[0] ?? "";
+  return (text.match(FIRST_CHARACTER)?.[0] ?? "").replace(TRAILING_VIRAMA, "");
 }
 
 /**
@@ -44,7 +47,7 @@ function fromWords(words: string[]): string {
   // A suffix goes only while two words stay ("Naomasa Ii" and "Rahim Md" keep
   // their surname); a title goes whenever a word follows it ("Dr. Smith" is "S").
   // A word that starts with a digit ("2", "3rd") is never part of the name.
-  const kept = words.filter((word) => key(word).length > 0 && !/^\d/u.test(key(word)) && !word.includes("@"));
+  const kept = words.filter((word) => key(word).length > 0 && !/^\p{N}/u.test(key(word)) && !word.includes("@"));
   while (kept.length > 2 && SUFFIX.test(key(kept[kept.length - 1]))) kept.pop();
   while (kept.length > 1 && TITLE.test(key(kept[0]))) kept.shift();
   const letters = kept
@@ -87,5 +90,7 @@ export function deriveAvatarInitials(name?: string | null, email?: string | null
   const cleanEmail = (email ?? "").normalize("NFC").trim();
   const looksLikeEmail = cleanName.includes("@") && !/\s/u.test(cleanName);
   const fromName = looksLikeEmail ? fromEmail(cleanName) : fromWords(cleanName.split(WHITESPACE));
-  return fromName || fromEmail(bracketed) || fromEmail(cleanEmail);
+  // A "Smith, John" name leaves one letter; the email can do better.
+  const reversed = raw.includes(",") && fromName.length === 1 ? fromEmail(cleanEmail) : "";
+  return (reversed.length > 1 ? reversed : fromName) || fromEmail(bracketed) || fromEmail(cleanEmail);
 }

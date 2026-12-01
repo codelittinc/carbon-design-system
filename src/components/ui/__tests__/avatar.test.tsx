@@ -129,6 +129,14 @@ describe("Avatar", () => {
     expect(el.querySelector("img")).toHaveAttribute("referrerpolicy", "origin");
   });
 
+  it("tries a failed photo again when the app switches back before the other one settles", () => {
+    const { container, rerender } = render(<Avatar name="Kaio Magalhaes" src="https://example.com/a.png" />);
+    fireEvent.error(container.querySelector("img")!);
+    rerender(<Avatar name="Ana Souza" src="https://example.com/b.png" />);
+    rerender(<Avatar name="Kaio Magalhaes" src="https://example.com/a.png" />);
+    expect(container.querySelector("img")).toHaveAttribute("src", "https://example.com/a.png");
+  });
+
   it("loads the photo lazily, without a referrer or alt text", () => {
     const img = tile(<Avatar name="Kaio Magalhaes" src={PHOTO} />).querySelector("img");
     expect(img).toHaveAttribute("alt", "");

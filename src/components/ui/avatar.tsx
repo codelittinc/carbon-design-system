@@ -79,7 +79,9 @@ export function Avatar({
   const image = src || null;
   // No photo: forget the last result, so the same URL coming back later (after
   // "viewing as", say) starts as loading, with the initials showing.
-  if (!image && result !== null) setResult(null);
+  // A different photo forgets the last result too, so a photo that failed
+  // earlier gets another try when the app switches back to it.
+  if (result !== null && result.src !== image) setResult(null);
   const status = !image ? "idle" : result?.src === image ? result.status : "loading";
   const initials = deriveAvatarInitials(name, email);
   // A new src shows the initials until it loads. Holding the old photo instead

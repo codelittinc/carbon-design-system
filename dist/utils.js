@@ -76,11 +76,12 @@ var WHITESPACE = /\s+/u;
 var EMAIL_SPLIT = /[._-]+/;
 var ASIDES = /<[^>]*>|\([^)]*\)/gu;
 var SUFFIX = /^(jr|sr|ii|iii|iv|phd|md|mba|cpa|rn|dds|esq)$/iu;
-var TITLE = /^(dr|mr|mrs|ms|mx|miss|prof|rev|sir|dame)$/iu;
+var TITLE = /^(dr|dra|mr|mrs|ms|mx|miss|prof|rev|sir|dame|sr|sra|srta)$/iu;
 var key = (word) => word.replace(/[^\p{L}\p{N}]/gu, "");
 var FIRST_CHARACTER = /^\P{M}\p{M}*/u;
+var TRAILING_VIRAMA = /[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0BCD\u0C4D\u0CCD\u0D4D\u0DCA]+$/u;
 function firstGrapheme(text) {
-  return text.match(FIRST_CHARACTER)?.[0] ?? "";
+  return (text.match(FIRST_CHARACTER)?.[0] ?? "").replace(TRAILING_VIRAMA, "");
 }
 function initial(word) {
   const letter = firstGrapheme(word);
@@ -89,7 +90,7 @@ function initial(word) {
   return firstGrapheme(upper) === upper ? upper : letter;
 }
 function fromWords(words) {
-  const kept = words.filter((word) => key(word).length > 0 && !/^\d/u.test(key(word)) && !word.includes("@"));
+  const kept = words.filter((word) => key(word).length > 0 && !/^\p{N}/u.test(key(word)) && !word.includes("@"));
   while (kept.length > 2 && SUFFIX.test(key(kept[kept.length - 1]))) kept.pop();
   while (kept.length > 1 && TITLE.test(key(kept[0]))) kept.shift();
   const letters = kept.map((word) => word.replace(NON_LETTER, "").replace(LEADING_JUNK, "")).filter((word) => word.length > 0);
@@ -110,7 +111,8 @@ function deriveAvatarInitials(name, email) {
   const cleanEmail = (email ?? "").normalize("NFC").trim();
   const looksLikeEmail = cleanName.includes("@") && !/\s/u.test(cleanName);
   const fromName = looksLikeEmail ? fromEmail(cleanName) : fromWords(cleanName.split(WHITESPACE));
-  return fromName || fromEmail(bracketed) || fromEmail(cleanEmail);
+  const reversed = raw.includes(",") && fromName.length === 1 ? fromEmail(cleanEmail) : "";
+  return (reversed.length > 1 ? reversed : fromName) || fromEmail(bracketed) || fromEmail(cleanEmail);
 }
 
 // src/lib/rich-text.ts
