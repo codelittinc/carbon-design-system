@@ -3988,7 +3988,7 @@ var DropdownMenuLabel = forwardRef(({ className, ...props }, ref) => /* @__PURE_
   DropdownMenuPrimitive.Label,
   {
     ref,
-    className: cn("px-2 py-1.5 text-xs font-medium text-text-muted", className),
+    className: cn("px-2 py-1.5 text-xs font-medium text-text-secondary", className),
     ...props
   }
 ));
@@ -7575,7 +7575,7 @@ function MultiStatusFilter({
     ) }),
     /* @__PURE__ */ jsxs(PopoverContent, { align: "end", className: "w-60 p-2", children: [
       /* @__PURE__ */ jsxs("div", { className: "mb-1 flex items-center justify-between px-1 pb-1", children: [
-        /* @__PURE__ */ jsx("span", { className: "text-xs font-medium text-text-muted", children: label }),
+        /* @__PURE__ */ jsx("span", { className: "text-xs font-medium text-text-secondary", children: label }),
         /* @__PURE__ */ jsxs("div", { className: "flex gap-2 text-xs", children: [
           /* @__PURE__ */ jsx(
             Button,

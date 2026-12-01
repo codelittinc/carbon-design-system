@@ -13,7 +13,7 @@ uses it as the GitHub Release notes.
 ### Fixed
 
 - **Text on a solid accent fill passes contrast in the light theme.** `--color-accent-foreground` is now near-black (`carbon-950`) in light as it already was in dark. White on light's amber-600 was 3.19:1 (2.15:1 on the amber-500 hover), below WCAG AA; near-black is 6.24:1 (9.26:1 on hover). This changes how the primary `Button`, `ProductMark`, a checked `Checkbox`, the selected `SegmentedControl` option and today in `EventCalendar` look in light mode: dark text instead of white. No API change.
-- **`Label` passes contrast in the dark theme.** It uses `text-text-secondary` instead of `text-text-muted`, which was about 3.7:1 on the dark surfaces. `FormField` draws its labels with it, so every form label is a little brighter.
+- **`Label` passes contrast in the dark theme.** It uses `text-text-secondary` instead of `text-text-muted`, which was about 3.7:1 on the dark surfaces. `FormField` draws its labels with it, so every form label is a little brighter. `DropdownMenuLabel` and the `MultiStatusFilter` popover's label get the same fix.
 
 ## [2.1.0] - 2026-12-01
 

@@ -75,7 +75,8 @@ describe("plain colour tokens", () => {
     expect(colorTokens.dark.bg).toBe("#09090b");
     expect(colorTokens.light.bg).toBe("#fafafa");
     expect(colorTokens.light["accent-text"]).toBe("#92400e");
-    expect(colorTokens.light["accent-foreground"]).toBe(colorTokens.dark["accent-foreground"]);
+    expect(colorTokens.light["accent-foreground"]).toBe("#09090b");
+    expect(colorTokens.dark["accent-foreground"]).toBe("#09090b");
     expect(colorTokens.light["category-1"]).toBe(colorTokens.dark["category-1"]);
   });
 

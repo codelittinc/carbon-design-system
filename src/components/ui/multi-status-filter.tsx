@@ -71,7 +71,7 @@ export function MultiStatusFilter({
       </PopoverTrigger>
       <PopoverContent align="end" className="w-60 p-2">
         <div className="mb-1 flex items-center justify-between px-1 pb-1">
-          <span className="text-xs font-medium text-text-muted">{label}</span>
+          <span className="text-xs font-medium text-text-secondary">{label}</span>
           <div className="flex gap-2 text-xs">
             <Button
               type="button"
