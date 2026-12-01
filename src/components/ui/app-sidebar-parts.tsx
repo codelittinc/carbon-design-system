@@ -118,7 +118,7 @@ export const AppSidebarItem = forwardRef<HTMLAnchorElement, AppSidebarItemProps>
       <Comp
         ref={ref}
         {...props}
-        aria-current={active ? "page" : undefined}
+        aria-current={active ? "page" : props["aria-current"]}
         className={cn(appSidebarItemClass(active, { place, collapsed }), className)}
         onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
           onClick?.(event);

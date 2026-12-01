@@ -54,11 +54,14 @@ function Phone({
 
 /** matchMedia whose `md` query the test flips, with the listeners it holds. */
 function stubViewport(desktop: boolean) {
+  const state = { matches: desktop };
   const listeners = new Set<(e: MediaQueryListEvent) => void>();
   vi.spyOn(window, "matchMedia").mockImplementation(
     (query: string) =>
       ({
-        matches: desktop,
+        get matches() {
+          return state.matches;
+        },
         media: query,
         addEventListener: (_: string, fn: (e: MediaQueryListEvent) => void) => listeners.add(fn),
         removeEventListener: (_: string, fn: (e: MediaQueryListEvent) => void) => listeners.delete(fn),
@@ -66,7 +69,11 @@ function stubViewport(desktop: boolean) {
   );
   return {
     listeners,
-    toDesktop: () => act(() => listeners.forEach((fn) => fn({ matches: true } as MediaQueryListEvent))),
+    toDesktop: () =>
+      act(() => {
+        state.matches = true;
+        listeners.forEach((fn) => fn({ matches: true } as MediaQueryListEvent));
+      }),
   };
 }
 
@@ -143,17 +150,15 @@ describe("AppSidebar phone Sheet", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
-  it("closes when the viewport reaches md, and listens only while open (22)", async () => {
+  it("closes when the viewport reaches md, with one width listener (22)", async () => {
     const viewport = stubViewport(false);
     const onOpenChange = vi.fn();
     render(<Phone onOpenChange={onOpenChange} />);
-    expect(viewport.listeners.size).toBe(0);
     await userEvent.click(screen.getByRole("button", { name: "Open navigation" }));
     expect(viewport.listeners.size).toBe(1);
     viewport.toDesktop();
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(viewport.listeners.size).toBe(0);
   });
 
   it("closes at once if it opens on a desktop viewport (22)", () => {

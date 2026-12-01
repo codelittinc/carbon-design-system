@@ -2,7 +2,7 @@
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import * as React2 from 'react';
-import { forwardRef, createContext, useRef, useCallback, useState, useMemo, useImperativeHandle, useSyncExternalStore, useEffect, useContext, useLayoutEffect, Children, useId, Fragment as Fragment$1, isValidElement, cloneElement } from 'react';
+import { forwardRef, createContext, useRef, useSyncExternalStore, useCallback, useState, useMemo, useImperativeHandle, useEffect, useContext, useLayoutEffect, Children, useId, Fragment as Fragment$1, isValidElement, cloneElement } from 'react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { Slot, Slottable } from '@radix-ui/react-slot';
 import { cva } from 'class-variance-authority';
@@ -1922,6 +1922,20 @@ function appSidebarItemClass(active, { place, collapsed }) {
   );
 }
 var appSidebarHeadingClass = "mb-1 truncate px-2 text-[10px] font-medium uppercase tracking-widest text-text-secondary";
+function subscribeToMd(onChange) {
+  if (typeof window.matchMedia !== "function") return () => {
+  };
+  const query = window.matchMedia(MD_QUERY);
+  if (typeof query.addEventListener === "function") {
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }
+  query.addListener(onChange);
+  return () => query.removeListener(onChange);
+}
+function readMd() {
+  return typeof window.matchMedia === "function" && window.matchMedia(MD_QUERY).matches;
+}
 var useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 var focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/50";
 function BrandRow({
@@ -1985,23 +1999,10 @@ var AppSidebar = forwardRef(
     useIsomorphicLayoutEffect(() => {
       onMobileOpenChangeRef.current = onMobileOpenChange;
     });
+    const desktop = useSyncExternalStore(subscribeToMd, readMd, () => false);
     useIsomorphicLayoutEffect(() => {
-      if (!mobileOpen || typeof window.matchMedia !== "function") return;
-      const query = window.matchMedia(MD_QUERY);
-      if (query.matches) {
-        onMobileOpenChangeRef.current(false);
-        return;
-      }
-      const onChange = (event) => {
-        if (event.matches) onMobileOpenChangeRef.current(false);
-      };
-      if (typeof query.addEventListener === "function") {
-        query.addEventListener("change", onChange);
-        return () => query.removeEventListener("change", onChange);
-      }
-      query.addListener(onChange);
-      return () => query.removeListener(onChange);
-    }, [mobileOpen]);
+      if (mobileOpen && desktop) onMobileOpenChangeRef.current(false);
+    }, [mobileOpen, desktop]);
     const returnFocusRef = useRef(null);
     const returnFocus = (event) => {
       event.preventDefault();
@@ -2023,7 +2024,6 @@ var AppSidebar = forwardRef(
     const closeSheet = useCallback(() => onMobileOpenChangeRef.current(false), []);
     const [sheetMounted, setSheetMounted] = useState(false);
     const sheetContentRef = useCallback((node) => setSheetMounted(node !== null), []);
-    const desktop = mobileOpen && typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(MD_QUERY).matches : false;
     const sheetOpen = mobileOpen && !desktop;
     const sheetHolds = sheetOpen || sheetMounted;
     const asideContext = useMemo(() => ({ place: "aside", collapsed }), [collapsed]);
@@ -2159,7 +2159,7 @@ var AppSidebarItem = forwardRef(
       {
         ref,
         ...props,
-        "aria-current": active ? "page" : void 0,
+        "aria-current": active ? "page" : props["aria-current"],
         className: cn(appSidebarItemClass(active, { place, collapsed }), className),
         onClick: (event) => {
           onClick?.(event);

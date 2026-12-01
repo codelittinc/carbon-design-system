@@ -1,4 +1,6 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -194,5 +196,53 @@ describe("AppSidebar fifth review follow-ups", () => {
     await user.keyboard("{Escape}");
     expect(screen.getByRole("button", { name: "Mode", hidden: true }).parentElement).toHaveClass("hidden");
     expect(screen.getByRole("link", { name: "People" })).toHaveFocus();
+  });
+});
+
+describe("AppSidebar sixth review follow-ups", () => {
+  it("hydrates without a mismatch when the app starts with mobileOpen at desktop width", () => {
+    const ui = (
+      <AppSidebar
+        productName="B"
+        brandLink={<a href="/" />}
+        collapsed={false}
+        onCollapsedChange={() => {}}
+        mobileOpen
+        onMobileOpenChange={() => {}}
+      >
+        <AppSidebarGroup>
+          <AppSidebarItem href="/people" label="People" icon={UsersIcon} />
+        </AppSidebarGroup>
+      </AppSidebar>
+    );
+    const container = document.createElement("div");
+    container.innerHTML = renderToString(ui);
+    document.body.appendChild(container);
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({ matches: true, media: query, addEventListener: () => {}, removeEventListener: () => {} }) as unknown as MediaQueryList,
+    );
+    // React 19 reports a hydration mismatch here, not on console.error.
+    const onRecoverableError = vi.fn();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    let root: ReturnType<typeof hydrateRoot> | undefined;
+    act(() => {
+      root = hydrateRoot(container, ui, { onRecoverableError });
+    });
+    expect(onRecoverableError).not.toHaveBeenCalled();
+    expect(within(container).getByRole("link", { name: "People" })).toBeInTheDocument();
+    act(() => root?.unmount());
+    container.remove();
+  });
+
+  it("keeps an aria-current the app passes on a plain item", () => {
+    render(
+      <AppSidebar productName="B" collapsed={false} onCollapsedChange={() => {}} mobileOpen={false} onMobileOpenChange={() => {}}>
+        <AppSidebarGroup>
+          <AppSidebarItem href="/people" label="People" icon={UsersIcon} aria-current="location" />
+        </AppSidebarGroup>
+      </AppSidebar>,
+    );
+    expect(screen.getByRole("link", { name: "People" })).toHaveAttribute("aria-current", "location");
   });
 });

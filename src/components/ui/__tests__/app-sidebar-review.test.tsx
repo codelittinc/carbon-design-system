@@ -63,10 +63,13 @@ describe("AppSidebar review follow-ups", () => {
 
   it("listens with addListener where MediaQueryList has no addEventListener", async () => {
     const listeners = new Set<(e: MediaQueryListEvent) => void>();
+    const state = { matches: false };
     vi.spyOn(window, "matchMedia").mockImplementation(
       (query: string) =>
         ({
-          matches: false,
+          get matches() {
+            return state.matches;
+          },
           media: query,
           addListener: (fn: (e: MediaQueryListEvent) => void) => listeners.add(fn),
           removeListener: (fn: (e: MediaQueryListEvent) => void) => listeners.delete(fn),
@@ -76,7 +79,10 @@ describe("AppSidebar review follow-ups", () => {
     render(<Harness onOpenChange={onOpenChange} />);
     await userEvent.setup().click(screen.getByRole("button", { name: "Open navigation" }));
     expect(listeners.size).toBe(1);
-    act(() => listeners.forEach((fn) => fn({ matches: true } as MediaQueryListEvent)));
+    act(() => {
+      state.matches = true;
+      listeners.forEach((fn) => fn({ matches: true } as MediaQueryListEvent));
+    });
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
   });
 

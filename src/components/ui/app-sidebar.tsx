@@ -8,6 +8,7 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactElement,
   type ReactNode,
 } from "react";
@@ -20,6 +21,22 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./sheet";
 import { Skeleton } from "./skeleton";
 import { TooltipProvider } from "./tooltip";
 import { AppSidebarContext, isNewTabClick, MD_QUERY, SKELETON_ROWS } from "./app-sidebar-context";
+
+/** Whether the viewport is at `md` or wider, as a store for useSyncExternalStore. */
+function subscribeToMd(onChange: () => void): () => void {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia(MD_QUERY);
+  if (typeof query.addEventListener === "function") {
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }
+  query.addListener(onChange);
+  return () => query.removeListener(onChange);
+}
+
+function readMd(): boolean {
+  return typeof window.matchMedia === "function" && window.matchMedia(MD_QUERY).matches;
+}
 
 /** useLayoutEffect in the browser, useEffect on the server (no SSR warning). */
 const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
@@ -157,27 +174,14 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
       onMobileOpenChangeRef.current = onMobileOpenChange;
     });
 
+    const desktop = useSyncExternalStore(subscribeToMd, readMd, () => false);
+
     // Close the Sheet once the viewport reaches `md`, so no focus trap is left
-    // over a desktop layout. A layout effect, so a Sheet opened at desktop
-    // width closes before the browser paints the (then empty) aside.
+    // over a desktop layout. A layout effect, so it runs before the browser
+    // paints; the width comes from the same store the render reads.
     useIsomorphicLayoutEffect(() => {
-      if (!mobileOpen || typeof window.matchMedia !== "function") return;
-      const query = window.matchMedia(MD_QUERY);
-      if (query.matches) {
-        onMobileOpenChangeRef.current(false);
-        return;
-      }
-      const onChange = (event: MediaQueryListEvent) => {
-        if (event.matches) onMobileOpenChangeRef.current(false);
-      };
-      // Safari before 14 has only the older addListener/removeListener.
-      if (typeof query.addEventListener === "function") {
-        query.addEventListener("change", onChange);
-        return () => query.removeEventListener("change", onChange);
-      }
-      query.addListener(onChange);
-      return () => query.removeListener(onChange);
-    }, [mobileOpen]);
+      if (mobileOpen && desktop) onMobileOpenChangeRef.current(false);
+    }, [mobileOpen, desktop]);
 
     // Radix returns focus only to its own Dialog.Trigger, and ours sits in the
     // app's header outside the Sheet. So remember what had focus on open, and
@@ -215,12 +219,8 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
     const sheetContentRef = useCallback((node: HTMLDivElement | null) => setSheetMounted(node !== null), []);
     // The Sheet only opens below md. At md and up it would be hidden and closed
     // at once, so the visible aside keeps its items (and their focus and state)
-    // instead of dropping them for a frame. Apps start with mobileOpen false,
-    // so the server render never reads the viewport.
-    const desktop =
-      mobileOpen && typeof window !== "undefined" && typeof window.matchMedia === "function"
-        ? window.matchMedia(MD_QUERY).matches
-        : false;
+    // instead of dropping them for a frame. The width comes from a store whose
+    // server snapshot is "not desktop", so hydration always matches.
     const sheetOpen = mobileOpen && !desktop;
     const sheetHolds = sheetOpen || sheetMounted;
 
