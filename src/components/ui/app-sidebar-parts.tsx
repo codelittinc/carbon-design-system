@@ -39,11 +39,18 @@ export interface AppSidebarGroupProps {
   className?: string;
 }
 
-/** Whether anything renders, looking inside Fragments (`<>{isAdmin && <Item/>}</>`). */
+/**
+ * Whether any item renders, looking inside Fragments (`<>{isAdmin && <Item/>}</>`)
+ * and ignoring stray text such as the `0` from `{links.length && …}`. Objects
+ * count (an element, or a server component's lazy reference).
+ */
 function hasItems(children: ReactNode): boolean {
-  return Children.toArray(children).some((child) =>
-    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment ? hasItems(child.props.children) : true,
-  );
+  return Children.toArray(children).some((child) => {
+    if (typeof child !== "object" || child === null) return false;
+    return isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+      ? hasItems(child.props.children)
+      : true;
+  });
 }
 
 /**
@@ -118,7 +125,9 @@ export const AppSidebarItem = forwardRef<HTMLAnchorElement, AppSidebarItemProps>
           // Not gated on defaultPrevented: a router's link prevents the
           // default itself, and the Sheet still has to close. A modified or
           // non-primary click opens a new tab or window, so the page stays.
-          if (!isNewTabClick(event)) onNavigate?.();
+          // A target="_blank" link leaves this page as it is, too.
+          const blank = (event.currentTarget as HTMLAnchorElement).target === "_blank";
+          if (!isNewTabClick(event) && !blank) onNavigate?.();
         }}
       >
         <Icon size={16} aria-hidden="true" className={cn("shrink-0", active && "text-accent-text")} />
@@ -174,7 +183,7 @@ export const AppSidebarTrigger = forwardRef<HTMLButtonElement, AppSidebarTrigger
       variant="ghost"
       size="icon"
       aria-haspopup="dialog"
-      aria-expanded={mobileOpen}
+      aria-expanded={mobileOpen ?? props["aria-expanded"]}
       aria-label={label}
       data-app-sidebar-trigger=""
       className={cn("h-10 w-10 md:hidden", className)}

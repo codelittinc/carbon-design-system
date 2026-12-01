@@ -2,7 +2,7 @@
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import * as React2 from 'react';
-import { forwardRef, createContext, useRef, useEffect, useCallback, useState, useMemo, useImperativeHandle, useSyncExternalStore, useContext, useLayoutEffect, Children, useId, Fragment as Fragment$1, isValidElement, cloneElement } from 'react';
+import { forwardRef, createContext, useRef, useCallback, useState, useMemo, useImperativeHandle, useSyncExternalStore, useEffect, useContext, useLayoutEffect, Children, useId, Fragment as Fragment$1, isValidElement, cloneElement } from 'react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { Slot, Slottable } from '@radix-ui/react-slot';
 import { cva } from 'class-variance-authority';
@@ -1836,8 +1836,8 @@ var SheetOverlay = forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ 
 ));
 SheetOverlay.displayName = "SheetOverlay";
 var SheetContent = forwardRef(
-  ({ className, children, side = "right", ...props }, ref) => /* @__PURE__ */ jsxs(SheetPortal, { children: [
-    /* @__PURE__ */ jsx(SheetOverlay, {}),
+  ({ className, overlayClassName, children, side = "right", ...props }, ref) => /* @__PURE__ */ jsxs(SheetPortal, { children: [
+    /* @__PURE__ */ jsx(SheetOverlay, { className: overlayClassName }),
     /* @__PURE__ */ jsxs(
       DialogPrimitive2.Content,
       {
@@ -1982,7 +1982,7 @@ var AppSidebar = forwardRef(
     expandLabel = "Expand sidebar"
   }, ref) => {
     const onMobileOpenChangeRef = useRef(onMobileOpenChange);
-    useEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       onMobileOpenChangeRef.current = onMobileOpenChange;
     });
     useIsomorphicLayoutEffect(() => {
@@ -2057,7 +2057,15 @@ var AppSidebar = forwardRef(
             className
           ),
           children: /* @__PURE__ */ jsxs(TooltipProvider, { delayDuration: 400, children: [
-            /* @__PURE__ */ jsx(BrandRow, { name: productName, initial: productInitial, link: brandLink, compact: collapsed }),
+            /* @__PURE__ */ jsx(
+              BrandRow,
+              {
+                name: productName,
+                initial: productInitial,
+                link: sheetHolds ? void 0 : brandLink,
+                compact: collapsed
+              }
+            ),
             belowBrand && !sheetHolds ? /* @__PURE__ */ jsx("div", { className: cn("shrink-0 border-b border-border-subtle px-3 py-2", collapsed && "hidden"), children: belowBrand }) : null,
             /* @__PURE__ */ jsx(AppSidebarContext.Provider, { value: asideContext, children: /* @__PURE__ */ jsx(NavBody, { label: navLabel, loading, loadingLabel, inSheet: false, children: sheetHolds ? null : children }) }),
             /* @__PURE__ */ jsx(
@@ -2081,6 +2089,7 @@ var AppSidebar = forwardRef(
           side: "left",
           "aria-describedby": void 0,
           className: cn("w-72 max-w-[85vw] md:hidden", sheetClassName),
+          overlayClassName: "md:hidden",
           onOpenAutoFocus: () => {
             returnFocusRef.current = document.activeElement;
           },
@@ -2113,9 +2122,10 @@ var AppSidebar = forwardRef(
 );
 AppSidebar.displayName = "AppSidebar";
 function hasItems(children) {
-  return Children.toArray(children).some(
-    (child) => isValidElement(child) && child.type === Fragment$1 ? hasItems(child.props.children) : true
-  );
+  return Children.toArray(children).some((child) => {
+    if (typeof child !== "object" || child === null) return false;
+    return isValidElement(child) && child.type === Fragment$1 ? hasItems(child.props.children) : true;
+  });
 }
 function AppSidebarGroup({
   heading,
@@ -2148,7 +2158,8 @@ var AppSidebarItem = forwardRef(
         className: cn(appSidebarItemClass(active, { place, collapsed }), className),
         onClick: (event) => {
           onClick?.(event);
-          if (!isNewTabClick(event)) onNavigate?.();
+          const blank = event.currentTarget.target === "_blank";
+          if (!isNewTabClick(event) && !blank) onNavigate?.();
         },
         children: [
           /* @__PURE__ */ jsx(Icon2, { size: 16, "aria-hidden": "true", className: cn("shrink-0", active && "text-accent-text") }),
@@ -2175,7 +2186,7 @@ var AppSidebarTrigger = forwardRef(
       variant: "ghost",
       size: "icon",
       "aria-haspopup": "dialog",
-      "aria-expanded": mobileOpen,
+      "aria-expanded": mobileOpen ?? props["aria-expanded"],
       "aria-label": label,
       "data-app-sidebar-trigger": "",
       className: cn("h-10 w-10 md:hidden", className),

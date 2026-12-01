@@ -150,8 +150,10 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
   ) => {
     // The latest handler, so an inline function does not re-subscribe the
     // breakpoint listener on every render.
+    // A layout effect declared first, so the breakpoint layout effect below
+    // never calls the previous render's handler.
     const onMobileOpenChangeRef = useRef(onMobileOpenChange);
-    useEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       onMobileOpenChangeRef.current = onMobileOpenChange;
     });
 
@@ -249,7 +251,14 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
           )}
         >
           <TooltipProvider delayDuration={400}>
-            <BrandRow name={productName} initial={productInitial} link={brandLink} compact={collapsed} />
+            {/* Like the items, the brand link is mounted once: the Sheet's
+                title has it while the Sheet holds the nav. */}
+            <BrandRow
+              name={productName}
+              initial={productInitial}
+              link={sheetHolds ? undefined : brandLink}
+              compact={collapsed}
+            />
             {/* While the Sheet is open (below md, where the aside is hidden), the
                 aside drops its items and slot, so each is mounted once: an
                 item's ref, id or data-tour points at the copy on screen. In the
@@ -285,6 +294,7 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
             side="left"
             aria-describedby={undefined}
             className={cn("w-72 max-w-[85vw] md:hidden", sheetClassName)}
+            overlayClassName="md:hidden"
             onOpenAutoFocus={() => {
               returnFocusRef.current = document.activeElement as HTMLElement | null;
             }}
