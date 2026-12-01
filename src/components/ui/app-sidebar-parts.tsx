@@ -134,7 +134,9 @@ export const AppSidebarItem = forwardRef<HTMLAnchorElement, AppSidebarItemProps>
         <span className={collapsed ? "sr-only" : "min-w-0 truncate"}>{label}</span>
         {/* Passed through untouched: a server component's child can be a lazy
             reference, which Slot unwraps itself (see Button). */}
-        <Slottable>{children}</Slottable>
+        {/* With asChild this is the app's link; otherwise extras (a badge) are
+            hidden in the rail, where only the icon fits. */}
+        <Slottable>{asChild || !collapsed ? children : null}</Slottable>
       </Comp>
     );
     // The aside always wraps the link, so it does not remount when the rail

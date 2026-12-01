@@ -199,7 +199,10 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
         if (tryFocus(trigger)) return;
       }
       // Widened past md: the aside is on screen, so start at its first control.
-      tryFocus(asideRef.current?.querySelector<HTMLElement>("a[href], button:not([disabled])"));
+      // Each in turn: the first may be hidden (a button in the rail's slot).
+      for (const el of asideRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []) {
+        if (tryFocus(el)) return;
+      }
     };
 
     // Stable, so the Sheet's context value doesn't change on every render.
@@ -210,7 +213,16 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
     // items and slot again: one copy at a time, refs never left null.
     const [sheetMounted, setSheetMounted] = useState(false);
     const sheetContentRef = useCallback((node: HTMLDivElement | null) => setSheetMounted(node !== null), []);
-    const sheetHolds = mobileOpen || sheetMounted;
+    // The Sheet only opens below md. At md and up it would be hidden and closed
+    // at once, so the visible aside keeps its items (and their focus and state)
+    // instead of dropping them for a frame. Apps start with mobileOpen false,
+    // so the server render never reads the viewport.
+    const desktop =
+      mobileOpen && typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia(MD_QUERY).matches
+        : false;
+    const sheetOpen = mobileOpen && !desktop;
+    const sheetHolds = sheetOpen || sheetMounted;
 
     const asideContext = useMemo(() => ({ place: "aside" as const, collapsed }), [collapsed]);
     const sheetContext = useMemo(
@@ -288,7 +300,7 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
             </Button>
           </TooltipProvider>
         </aside>
-        <Sheet open={mobileOpen} onOpenChange={onMobileOpenChange}>
+        <Sheet open={sheetOpen} onOpenChange={onMobileOpenChange}>
           <SheetContent
             ref={sheetContentRef}
             side="left"
@@ -307,7 +319,8 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
                   <Slot
                     className={cn("inline-flex rounded-md", focusRing)}
                     onClick={(event: React.MouseEvent) => {
-                      if (!isNewTabClick(event)) closeSheet();
+                      const blank = (event.currentTarget as HTMLAnchorElement).target === "_blank";
+                      if (!isNewTabClick(event) && !blank) closeSheet();
                     }}
                   >
                     <ProductMark name={productName} initial={productInitial} />

@@ -2016,12 +2016,16 @@ var AppSidebar = forwardRef(
       for (const trigger of document.querySelectorAll("[data-app-sidebar-trigger]")) {
         if (tryFocus(trigger)) return;
       }
-      tryFocus(asideRef.current?.querySelector("a[href], button:not([disabled])"));
+      for (const el of asideRef.current?.querySelectorAll("a[href], button:not([disabled])") ?? []) {
+        if (tryFocus(el)) return;
+      }
     };
     const closeSheet = useCallback(() => onMobileOpenChangeRef.current(false), []);
     const [sheetMounted, setSheetMounted] = useState(false);
     const sheetContentRef = useCallback((node) => setSheetMounted(node !== null), []);
-    const sheetHolds = mobileOpen || sheetMounted;
+    const desktop = mobileOpen && typeof window !== "undefined" && typeof window.matchMedia === "function" ? window.matchMedia(MD_QUERY).matches : false;
+    const sheetOpen = mobileOpen && !desktop;
+    const sheetHolds = sheetOpen || sheetMounted;
     const asideContext = useMemo(() => ({ place: "aside", collapsed }), [collapsed]);
     const sheetContext = useMemo(
       () => ({ place: "sheet", collapsed: false, onNavigate: closeSheet }),
@@ -2082,7 +2086,7 @@ var AppSidebar = forwardRef(
           ] })
         }
       ),
-      /* @__PURE__ */ jsx(Sheet, { open: mobileOpen, onOpenChange: onMobileOpenChange, children: /* @__PURE__ */ jsxs(
+      /* @__PURE__ */ jsx(Sheet, { open: sheetOpen, onOpenChange: onMobileOpenChange, children: /* @__PURE__ */ jsxs(
         SheetContent,
         {
           ref: sheetContentRef,
@@ -2102,7 +2106,8 @@ var AppSidebar = forwardRef(
                 {
                   className: cn("inline-flex rounded-md", focusRing),
                   onClick: (event) => {
-                    if (!isNewTabClick(event)) closeSheet();
+                    const blank = event.currentTarget.target === "_blank";
+                    if (!isNewTabClick(event) && !blank) closeSheet();
                   },
                   children: [
                     /* @__PURE__ */ jsx(ProductMark, { name: productName, initial: productInitial }),
@@ -2164,7 +2169,7 @@ var AppSidebarItem = forwardRef(
         children: [
           /* @__PURE__ */ jsx(Icon2, { size: 16, "aria-hidden": "true", className: cn("shrink-0", active && "text-accent-text") }),
           /* @__PURE__ */ jsx("span", { className: collapsed ? "sr-only" : "min-w-0 truncate", children: label }),
-          /* @__PURE__ */ jsx(Slottable, { children })
+          /* @__PURE__ */ jsx(Slottable, { children: asChild || !collapsed ? children : null })
         ]
       }
     );

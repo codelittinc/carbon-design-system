@@ -36,7 +36,7 @@ declare function AddressAutocomplete$1({ value, onChange, onBlur, placeholder, c
 
 declare const buttonVariants: (props?: ({
     variant?: "default" | "destructive" | "outline" | "ghost" | "link" | null | undefined;
-    size?: "sm" | "lg" | "default" | "icon" | null | undefined;
+    size?: "default" | "sm" | "lg" | "icon" | null | undefined;
     tone?: "default" | "destructive" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
@@ -84,7 +84,7 @@ interface TagProps extends VariantProps<typeof badgeVariants> {
 declare function Tag({ children, variant, onRemove, removeLabel, disabled, className, }: TagProps): ReactElement;
 
 declare const cardVariants: (props?: ({
-    padding?: "none" | "sm" | "md" | "lg" | null | undefined;
+    padding?: "sm" | "lg" | "none" | "md" | null | undefined;
     hoverable?: boolean | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 interface CardProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {

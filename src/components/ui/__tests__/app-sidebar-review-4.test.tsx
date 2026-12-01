@@ -81,3 +81,118 @@ describe("AppSidebar fourth review follow-ups", () => {
     expect(screen.getByRole("button", { name: "Open navigation" })).toHaveAttribute("aria-expanded", "true");
   });
 });
+
+describe("AppSidebar fifth review follow-ups", () => {
+  const desktop = () =>
+    vi.spyOn(window, "matchMedia").mockImplementation(
+      (query: string) =>
+        ({
+          matches: true,
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    );
+
+  it("keeps the visible aside's items when mobileOpen turns on at desktop width", () => {
+    desktop();
+    const onOpenChange = vi.fn();
+    const Bar = ({ open }: { open: boolean }) => (
+      <AppSidebar productName="B" collapsed={false} onCollapsedChange={() => {}} mobileOpen={open} onMobileOpenChange={onOpenChange}>
+        <AppSidebarGroup>
+          <AppSidebarItem href="/people" label="People" icon={UsersIcon} />
+        </AppSidebarGroup>
+      </AppSidebar>
+    );
+    const { rerender } = render(<Bar open={false} />);
+    const link = screen.getByRole("link", { name: "People" });
+    link.focus();
+    rerender(<Bar open />);
+    expect(screen.getByRole("link", { name: "People" })).toBe(link);
+    expect(link).toHaveFocus();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("keeps the Sheet open for a target=_blank brand link", async () => {
+    const onOpenChange = vi.fn();
+    function Blank() {
+      const [open, setOpen] = useState(false);
+      const change = (next: boolean) => {
+        onOpenChange(next);
+        setOpen(next);
+      };
+      return (
+        <>
+          <AppSidebarTrigger onMobileOpenChange={change} />
+          <AppSidebar
+            productName="Backbone"
+            brandLink={<a href="https://portal.example.com" target="_blank" />}
+            collapsed={false}
+            onCollapsedChange={() => {}}
+            mobileOpen={open}
+            onMobileOpenChange={change}
+          />
+        </>
+      );
+    }
+    render(<Blank />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Open navigation" }));
+    fireEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Backbone" }));
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+  });
+
+  it("hides an item's extra content in the rail, where only the icon fits", () => {
+    const Bar = ({ collapsed }: { collapsed: boolean }) => (
+      <AppSidebar productName="B" collapsed={collapsed} onCollapsedChange={() => {}} mobileOpen={false} onMobileOpenChange={() => {}}>
+        <AppSidebarGroup>
+          <AppSidebarItem href="/tickets" label="Tickets" icon={UsersIcon}>
+            <span>12</span>
+          </AppSidebarItem>
+        </AppSidebarGroup>
+      </AppSidebar>
+    );
+    const { rerender } = render(<Bar collapsed={false} />);
+    expect(screen.getByText("12")).toBeInTheDocument();
+    rerender(<Bar collapsed />);
+    expect(screen.queryByText("12")).toBeNull();
+  });
+
+  it("skips a hidden control when moving focus into the aside after a resize", async () => {
+    const user = userEvent.setup();
+    function Resize() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <AppSidebarTrigger onMobileOpenChange={setOpen} />
+          <AppSidebar
+            productName="B"
+            collapsed
+            onCollapsedChange={() => {}}
+            mobileOpen={open}
+            onMobileOpenChange={setOpen}
+            belowBrand={<button type="button">Mode</button>}
+          >
+            <AppSidebarGroup>
+              <AppSidebarItem href="/people" label="People" icon={UsersIcon} />
+            </AppSidebarGroup>
+          </AppSidebar>
+        </>
+      );
+    }
+    render(<Resize />);
+    const trigger = screen.getByRole("button", { name: "Open navigation" });
+    await user.click(trigger);
+    trigger.setAttribute("disabled", "");
+    // jsdom has no CSS: make the rail's slot button refuse focus, as a
+    // display:none one does in a browser.
+    const focus = HTMLElement.prototype.focus;
+    vi.spyOn(HTMLElement.prototype, "focus").mockImplementation(function (this: HTMLElement, options) {
+      if (this.textContent === "Mode") return;
+      focus.call(this, options);
+    });
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("button", { name: "Mode", hidden: true }).parentElement).toHaveClass("hidden");
+    expect(screen.getByRole("link", { name: "People" })).toHaveFocus();
+  });
+});
