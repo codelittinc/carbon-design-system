@@ -25,6 +25,13 @@ function DropdownExample({ onSelect = () => {} }: { onSelect?: () => void }) {
 }
 
 describe("DropdownMenu", () => {
+  it("draws its label in the secondary text color, which passes contrast on dark surfaces", async () => {
+    const user = userEvent.setup();
+    render(<DropdownExample />);
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(screen.getByText("Account")).toHaveClass("text-text-secondary");
+  });
+
   it("opens the menu on trigger click with menu and menuitem roles", async () => {
     const user = userEvent.setup();
     render(<DropdownExample />);

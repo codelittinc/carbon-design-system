@@ -126,7 +126,7 @@ var colorTokens = {
     "accent": "#d97706",
     "accent-hover": "#f59e0b",
     "accent-muted": "#fef3c7",
-    "accent-foreground": "#ffffff",
+    "accent-foreground": "#09090b",
     "accent-text": "#92400e",
     "success-text": "#15803d",
     "error-text": "#b91c1c",

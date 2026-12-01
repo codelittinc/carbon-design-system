@@ -941,7 +941,7 @@ var Label = forwardRef(
     "label",
     {
       ref,
-      className: cn("block text-xs font-medium text-text-muted", className),
+      className: cn("block text-xs font-medium text-text-secondary", className),
       ...props,
       children: [
         children,

@@ -62,7 +62,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement>, Var
 declare const Button: react.ForwardRefExoticComponent<ButtonProps & react.RefAttributes<HTMLButtonElement>>;
 
 declare const badgeVariants: (props?: ({
-    variant?: "default" | "accent" | "success" | "warning" | "error" | "info" | null | undefined;
+    variant?: "error" | "success" | "info" | "warning" | "default" | "accent" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement>, VariantProps<typeof badgeVariants> {
 }
@@ -126,7 +126,7 @@ interface CardHeaderProps {
 declare function CardHeader({ title, description, actions, as: Heading, size, className, }: CardHeaderProps): ReactElement;
 
 declare const alertVariants: (props?: ({
-    variant?: "success" | "warning" | "error" | "info" | null | undefined;
+    variant?: "error" | "success" | "info" | "warning" | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 interface AlertProps extends VariantProps<typeof alertVariants> {
     /** Optional bold first line. */
@@ -168,7 +168,8 @@ interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
     required?: boolean;
 }
 /**
- * A form control's label, the one `FormField` draws. Use it on its own when
+ * A form control's label, the one `FormField` draws. `text-text-secondary`, not
+ * `text-text-muted`: muted is about 3.4–3.8:1 on the dark surfaces and fails AA. Use it on its own when
  * the control's layout does not fit `FormField`'s label-above-control stack.
  */
 declare const Label: react.ForwardRefExoticComponent<LabelProps & react.RefAttributes<HTMLLabelElement>>;

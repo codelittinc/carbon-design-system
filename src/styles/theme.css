@@ -110,7 +110,8 @@
    * "highlighted", so the two stay apart even though both are warm.
    *
    * accent-foreground is the text ON a solid accent fill (bg-accent): carbon-950
-   * on dark's amber-500, white on light's amber-600.
+   * in both themes. On light's amber-600 it is 6.24:1 (9.26:1 on the amber-500
+   * hover); white there was 3.19:1 (2.15:1 on hover) and failed AA.
    */
   --color-accent-foreground: var(--color-carbon-950);
   --color-accent-text: var(--color-amber-400);
@@ -297,8 +298,8 @@
   /* Pale amber (amber-100) fill so amber-800 accent text clears AA on top */
   --color-accent-muted: #fef3c7;
 
-  /* Text on a solid accent fill */
-  --color-accent-foreground: #ffffff;
+  /* Text on a solid accent fill: near-black, as in dark (white fails AA on amber-600) */
+  --color-accent-foreground: var(--color-carbon-950);
 
   /* Adaptive foregrounds — darker so they read on light tints */
   --color-accent-text: #92400e; /* amber-800 */
