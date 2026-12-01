@@ -28,7 +28,8 @@ let mdSource: typeof window.matchMedia | null = null;
 function md(): MediaQueryList | null {
   if (typeof window.matchMedia !== "function") return null;
   // One shared list, not one per render; made again only if matchMedia itself
-  // is replaced (a test stub).
+  // is replaced (a test stub). A sidebar mounted before such a swap keeps
+  // listening to the old list; apps never replace matchMedia.
   if (mdSource !== window.matchMedia) {
     mdSource = window.matchMedia;
     mdQuery = window.matchMedia(MD_QUERY);

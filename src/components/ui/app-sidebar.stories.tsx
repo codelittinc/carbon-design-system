@@ -78,7 +78,7 @@ const LONG: Group[] = [
   { heading: "reports", items: [...GATEKEEPER[0].items, ["dashboard", LayoutDashboardIcon], ["calendar", CalendarIcon]] },
 ];
 
-/** A Backbone-style period picker, for the phone-only slot. Ids come from useId: slot content is drawn twice. */
+/** A Backbone-style period picker, for the phone-only slot. Its value lives in Demo: the slot mounts afresh when the Sheet opens. */
 function PeriodSelect({ period, setPeriod }: { period: string; setPeriod: (period: string) => void }) {
   const { t } = useTranslation("appSidebar");
   const id = useId();
