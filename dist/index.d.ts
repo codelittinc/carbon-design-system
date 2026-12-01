@@ -168,7 +168,8 @@ interface LabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
     required?: boolean;
 }
 /**
- * A form control's label, the one `FormField` draws. Use it on its own when
+ * A form control's label, the one `FormField` draws. `text-text-secondary`, not
+ * `text-text-muted`: muted is about 3.7:1 on the dark surfaces and fails AA. Use it on its own when
  * the control's layout does not fit `FormField`'s label-above-control stack.
  */
 declare const Label: react.ForwardRefExoticComponent<LabelProps & react.RefAttributes<HTMLLabelElement>>;

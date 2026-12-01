@@ -138,7 +138,7 @@ declare const colorTokens: {
         readonly accent: "#d97706";
         readonly "accent-hover": "#f59e0b";
         readonly "accent-muted": "#fef3c7";
-        readonly "accent-foreground": "#ffffff";
+        readonly "accent-foreground": "#09090b";
         readonly "accent-text": "#92400e";
         readonly "success-text": "#15803d";
         readonly "error-text": "#b91c1c";
