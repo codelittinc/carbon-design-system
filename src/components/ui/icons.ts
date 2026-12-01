@@ -61,6 +61,7 @@ export {
   Trash2 as TrashIcon,
   TriangleAlert as WarningIcon,
   Upload as UploadIcon,
+  UserRound as UserIcon,
   Users as UsersIcon,
   Wallet as WalletIcon,
   X as XIcon,

@@ -10,8 +10,8 @@ function cn(...inputs) {
 function daysInMonth(year, month) {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
-function parseDateKey(key) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/.exec(key);
+function parseDateKey(key2) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/.exec(key2);
   if (!match) return null;
   const date = { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
   return date.month >= 1 && date.month <= 12 && date.day >= 1 && date.day <= daysInMonth(date.year, date.month) ? date : null;
@@ -21,9 +21,9 @@ function formatCalendarDate(date, options) {
     new Date(Date.UTC(date.year, date.month - 1, date.day))
   );
 }
-function formatDateKey(key, options) {
-  const date = parseDateKey(key);
-  return date ? formatCalendarDate(date, options) : key;
+function formatDateKey(key2, options) {
+  const date = parseDateKey(key2);
+  return date ? formatCalendarDate(date, options) : key2;
 }
 
 // src/lib/format.ts
@@ -67,6 +67,50 @@ function shortMonthName(month) {
 }
 function formatPeriodLabel(month, year) {
   return `${shortMonthName(month)} ${year}`;
+}
+
+// src/components/ui/avatar-initials.ts
+var NON_LETTER = /[^\p{L}\p{M}]/gu;
+var LEADING_JUNK = /^[\p{M}\p{Lm}]+/u;
+var WHITESPACE = /\s+/u;
+var EMAIL_SPLIT = /[._-]+/;
+var ASIDES = /<[^>]*>|\([^)]*\)/gu;
+var SUFFIX = /^(jr|sr|ii|iii|iv|phd|md|mba|cpa|rn|dds|esq)$/iu;
+var TITLE = /^(dr|mr|mrs|ms|mx|miss|prof|rev|sir|dame)$/iu;
+var key = (word) => word.replace(/[^\p{L}\p{N}]/gu, "");
+var FIRST_CHARACTER = /^\P{M}\p{M}*/u;
+function firstGrapheme(text) {
+  return text.match(FIRST_CHARACTER)?.[0] ?? "";
+}
+function initial(word) {
+  const letter = firstGrapheme(word);
+  const upper = letter.toUpperCase().normalize("NFC");
+  if (/[\u1C90-\u1CBF]/u.test(upper)) return letter;
+  return firstGrapheme(upper) === upper ? upper : letter;
+}
+function fromWords(words) {
+  const kept = words.filter((word) => key(word).length > 0 && !/^\d/u.test(key(word)) && !word.includes("@"));
+  while (kept.length > 2 && SUFFIX.test(key(kept[kept.length - 1]))) kept.pop();
+  while (kept.length > 1 && TITLE.test(key(kept[0]))) kept.shift();
+  const letters = kept.map((word) => word.replace(NON_LETTER, "").replace(LEADING_JUNK, "")).filter((word) => word.length > 0);
+  if (letters.length === 0) return "";
+  if (letters.length === 1) return initial(letters[0]);
+  return initial(letters[0]) + initial(letters[letters.length - 1]);
+}
+function fromEmail(email) {
+  const trimmed = email.replace(/^[<@]+/u, "");
+  const at = trimmed.lastIndexOf("@");
+  const local = (at === -1 ? trimmed : trimmed.slice(0, at)).split("+")[0];
+  return fromWords(local.split(EMAIL_SPLIT));
+}
+function deriveAvatarInitials(name, email) {
+  const raw = (name ?? "").normalize("NFC");
+  const cleanName = raw.replace(ASIDES, " ").split(",")[0].trim();
+  const bracketed = /<([^>]*@[^>]*)>/u.exec(raw)?.[1] ?? "";
+  const cleanEmail = (email ?? "").normalize("NFC").trim();
+  const looksLikeEmail = cleanName.includes("@") && !/\s/u.test(cleanName);
+  const fromName = looksLikeEmail ? fromEmail(cleanName) : fromWords(cleanName.split(WHITESPACE));
+  return fromName || fromEmail(bracketed) || fromEmail(cleanEmail);
 }
 
 // src/lib/rich-text.ts
@@ -567,4 +611,4 @@ function themeScript({ defaultTheme = "dark" } = {}) {
 }
 var THEME_SCRIPT = themeScript();
 
-export { CATEGORICAL_PALETTE, IMAGE_ALIGNMENTS, MAX_CHIP_SEGMENTS, MAX_TABLE_SPAN, NEUTRAL_CATEGORICAL_COLOR, OVERFLOW_SEGMENT_COLOR, RICH_TEXT_EXTENDED_TAGS, RICH_TEXT_IMAGE_TAGS, RICH_TEXT_PROSE, RICH_TEXT_TABLE_PROSE, RICH_TEXT_TABLE_TAGS, RICH_TEXT_TAGS, THEME_SCRIPT, cn, formatDate, formatMoney, formatPeriodLabel, getCategoricalColor, getCategoricalSegments, imageAlignmentAttributes, isAllowedEditorHref, isRichTextEmpty, linkHrefErrorMessage, normalizeLinkHref, richTextTags, safeHref, safeImageAlignment, safeTableSpan, sanitizeRichText, themeScript };
+export { CATEGORICAL_PALETTE, IMAGE_ALIGNMENTS, MAX_CHIP_SEGMENTS, MAX_TABLE_SPAN, NEUTRAL_CATEGORICAL_COLOR, OVERFLOW_SEGMENT_COLOR, RICH_TEXT_EXTENDED_TAGS, RICH_TEXT_IMAGE_TAGS, RICH_TEXT_PROSE, RICH_TEXT_TABLE_PROSE, RICH_TEXT_TABLE_TAGS, RICH_TEXT_TAGS, THEME_SCRIPT, cn, deriveAvatarInitials, formatDate, formatMoney, formatPeriodLabel, getCategoricalColor, getCategoricalSegments, imageAlignmentAttributes, isAllowedEditorHref, isRichTextEmpty, linkHrefErrorMessage, normalizeLinkHref, richTextTags, safeHref, safeImageAlignment, safeTableSpan, sanitizeRichText, themeScript };

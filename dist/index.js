@@ -7,8 +7,8 @@ import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { Slot, Slottable } from '@radix-ui/react-slot';
 import { cva } from 'class-variance-authority';
 import * as DialogPrimitive2 from '@radix-ui/react-dialog';
-import { X, ChevronRight, PanelLeft, PanelLeftClose, Menu, Check, File, ChevronDown, ExternalLink, TriangleAlert, Info, CheckCircle2, AlertCircle, ChevronLeft, Plus, Grip, ArrowLeft, Search, Sun, Moon, ArrowRight, LockKeyhole, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
-export { AlertCircle as AlertCircleIcon, Grip as AppsIcon, ArrowDown as ArrowDownIcon, ArrowLeft as ArrowLeftIcon, ArrowRight as ArrowRightIcon, ArrowUpDown as ArrowUpDownIcon, ArrowUp as ArrowUpIcon, Ban as BanIcon, Calendar as CalendarIcon, CheckCircle2 as CheckCircleIcon, Check as CheckIcon, ChevronDown as ChevronDownIcon, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon, ChevronUp as ChevronUpIcon, ClipboardCheck as ClipboardCheckIcon, Copy as CopyIcon, Download as DownloadIcon, ExternalLink as ExternalLinkIcon, Eye as EyeIcon, File as FileIcon, FileText as FileTextIcon, Info as InfoIcon, Layers as LayersIcon, LayoutDashboard as LayoutDashboardIcon, LoaderCircle as LoaderIcon, LogOut as LogOutIcon, MapPin as MapPinIcon, Menu as MenuIcon, MoreHorizontal as MoreHorizontalIcon, PanelLeftClose as PanelLeftCloseIcon, PanelLeft as PanelLeftIcon, Pencil as PencilIcon, Plus as PlusIcon, Search as SearchIcon, Settings as SettingsIcon, Trash2 as TrashIcon, Upload as UploadIcon, Users as UsersIcon, Wallet as WalletIcon, TriangleAlert as WarningIcon, X as XIcon } from 'lucide-react';
+import { X, ChevronRight, PanelLeft, PanelLeftClose, Menu, Check, File, ChevronDown, ExternalLink, TriangleAlert, Info, CheckCircle2, AlertCircle, ChevronLeft, Plus, Grip, UserRound, ArrowLeft, Search, Sun, Moon, ArrowRight, LockKeyhole, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
+export { AlertCircle as AlertCircleIcon, Grip as AppsIcon, ArrowDown as ArrowDownIcon, ArrowLeft as ArrowLeftIcon, ArrowRight as ArrowRightIcon, ArrowUpDown as ArrowUpDownIcon, ArrowUp as ArrowUpIcon, Ban as BanIcon, Calendar as CalendarIcon, CheckCircle2 as CheckCircleIcon, Check as CheckIcon, ChevronDown as ChevronDownIcon, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon, ChevronUp as ChevronUpIcon, ClipboardCheck as ClipboardCheckIcon, Copy as CopyIcon, Download as DownloadIcon, ExternalLink as ExternalLinkIcon, Eye as EyeIcon, File as FileIcon, FileText as FileTextIcon, Info as InfoIcon, Layers as LayersIcon, LayoutDashboard as LayoutDashboardIcon, LoaderCircle as LoaderIcon, LogOut as LogOutIcon, MapPin as MapPinIcon, Menu as MenuIcon, MoreHorizontal as MoreHorizontalIcon, PanelLeftClose as PanelLeftCloseIcon, PanelLeft as PanelLeftIcon, Pencil as PencilIcon, Plus as PlusIcon, Search as SearchIcon, Settings as SettingsIcon, Trash2 as TrashIcon, Upload as UploadIcon, UserRound as UserIcon, Users as UsersIcon, Wallet as WalletIcon, TriangleAlert as WarningIcon, X as XIcon } from 'lucide-react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as SeparatorPrimitive from '@radix-ui/react-separator';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
@@ -78,8 +78,8 @@ function monthLabel({ year, month }) {
     year: "numeric"
   }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
-function parseDateKey(key) {
-  const match = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/.exec(key);
+function parseDateKey(key2) {
+  const match = /^(\d{4})-(\d{2})-(\d{2})(?:T|$)/.exec(key2);
   if (!match) return null;
   const date = { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
   return date.month >= 1 && date.month <= 12 && date.day >= 1 && date.day <= daysInMonth(date.year, date.month) ? date : null;
@@ -89,12 +89,12 @@ function formatCalendarDate(date, options) {
     new Date(Date.UTC(date.year, date.month - 1, date.day))
   );
 }
-function formatDateKey(key, options) {
-  const date = parseDateKey(key);
-  return date ? formatCalendarDate(date, options) : key;
+function formatDateKey(key2, options) {
+  const date = parseDateKey(key2);
+  return date ? formatCalendarDate(date, options) : key2;
 }
-function monthOfKey(key) {
-  const date = parseDateKey(key);
+function monthOfKey(key2) {
+  const date = parseDateKey(key2);
   return date ? { year: date.year, month: date.month } : null;
 }
 function todayIn(now2 = /* @__PURE__ */ new Date()) {
@@ -103,8 +103,8 @@ function todayIn(now2 = /* @__PURE__ */ new Date()) {
 function monthKey({ year, month }) {
   return `${year}-${String(month).padStart(2, "0")}`;
 }
-function parseMonthKey(key) {
-  return monthOfKey(`${key}-01`);
+function parseMonthKey(key2) {
+  return monthOfKey(`${key2}-01`);
 }
 function datePart(iso) {
   const date = parseDateKey(iso);
@@ -667,12 +667,12 @@ function getApiKey() {
 }
 function loadGoogleMaps() {
   if (loadPromise) return loadPromise;
-  const key = getApiKey();
-  if (!key || typeof window === "undefined") return Promise.resolve();
+  const key2 = getApiKey();
+  if (!key2 || typeof window === "undefined") return Promise.resolve();
   if (window.google?.maps?.places) return Promise.resolve();
   loadPromise = new Promise((resolve, reject) => {
     const script = document.createElement("script");
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places`;
+    script.src = `https://maps.googleapis.com/maps/api/js?key=${key2}&libraries=places`;
     script.async = true;
     script.onload = () => resolve();
     script.onerror = () => reject(new Error("Failed to load Google Maps"));
@@ -1542,14 +1542,14 @@ function EmptyState({
 }
 var TTL_MS = 5 * 60 * 1e3;
 var cache = /* @__PURE__ */ new Map();
-function logoUrl(baseUrl, key) {
-  return `${baseUrl.replace(/\/+$/, "")}/api/me/apps/${encodeURIComponent(key)}/logo?inline=1`;
+function logoUrl(baseUrl, key2) {
+  return `${baseUrl.replace(/\/+$/, "")}/api/me/apps/${encodeURIComponent(key2)}/logo?inline=1`;
 }
-async function fetchLogo(logos, key) {
+async function fetchLogo(logos, key2) {
   try {
     const token = await logos.getToken();
     if (!token) return null;
-    const response = await fetch(logoUrl(logos.baseUrl, key), {
+    const response = await fetch(logoUrl(logos.baseUrl, key2), {
       headers: { Authorization: `Bearer ${token}` },
       credentials: "omit"
     });
@@ -1559,12 +1559,12 @@ async function fetchLogo(logos, key) {
     return null;
   }
 }
-function logoFor(logos, key) {
+function logoFor(logos, key2) {
   const id = `${logos.baseUrl}
-${key}`;
+${key2}`;
   const hit = cache.get(id);
   if (hit && Date.now() - hit.at < TTL_MS) return hit.url;
-  const entry = { at: Date.now(), url: fetchLogo(logos, key) };
+  const entry = { at: Date.now(), url: fetchLogo(logos, key2) };
   cache.set(id, entry);
   return entry.url;
 }
@@ -1576,10 +1576,10 @@ function useAppLogos(logos, keys, enabled) {
   useEffect(() => {
     if (!enabled || !baseUrl || !getToken || wanted === "") return;
     let live = true;
-    for (const key of wanted.split("\n")) {
-      void logoFor({ baseUrl, getToken }, key).then((url) => {
+    for (const key2 of wanted.split("\n")) {
+      void logoFor({ baseUrl, getToken }, key2).then((url) => {
         if (!live || !url) return;
-        setFound((previous) => previous.get(key) === url ? previous : new Map(previous).set(key, url));
+        setFound((previous) => previous.get(key2) === url ? previous : new Map(previous).set(key2, url));
       });
     }
     return () => {
@@ -1800,7 +1800,7 @@ function AppItem({
 }
 function ProductMark({
   name,
-  initial,
+  initial: initial2,
   compact = false,
   className
 }) {
@@ -1810,7 +1810,7 @@ function ProductMark({
       {
         "aria-hidden": "true",
         className: "flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent text-sm font-bold text-accent-foreground",
-        children: (initial ?? name.charAt(0)).toUpperCase()
+        children: (initial2 ?? name.charAt(0)).toUpperCase()
       }
     ),
     /* @__PURE__ */ jsx(
@@ -1950,7 +1950,7 @@ var useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useL
 var focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/50";
 function BrandRow({
   name,
-  initial,
+  initial: initial2,
   link,
   compact
 }) {
@@ -1958,7 +1958,7 @@ function BrandRow({
     "flex h-[var(--header-height)] shrink-0 items-center overflow-hidden whitespace-nowrap border-b border-border-subtle px-4",
     compact && "justify-center px-0"
   );
-  const mark = /* @__PURE__ */ jsx(ProductMark, { name, initial, compact });
+  const mark = /* @__PURE__ */ jsx(ProductMark, { name, initial: initial2, compact });
   if (!link) return /* @__PURE__ */ jsx("div", { className, children: mark });
   return /* @__PURE__ */ jsxs(Slot, { className: cn(className, focusRing), children: [
     mark,
@@ -3757,7 +3757,7 @@ var SIGNING_PARAM = /^(x-amz-.*|signature|expires|awsaccesskeyid|key-pair-id|pol
 function videoIdentity(src) {
   try {
     const url = new URL(src, "http://relative.invalid");
-    const kept = [...url.searchParams].filter(([key]) => !SIGNING_PARAM.test(key));
+    const kept = [...url.searchParams].filter(([key2]) => !SIGNING_PARAM.test(key2));
     kept.sort(([a], [b]) => a.localeCompare(b));
     return `${url.origin}${url.pathname}?${new URLSearchParams(kept).toString()}`;
   } catch {
@@ -4227,6 +4227,134 @@ function ToastProvider({ children }) {
       }
     )
   ] });
+}
+
+// src/components/ui/avatar-initials.ts
+var NON_LETTER = /[^\p{L}\p{M}]/gu;
+var LEADING_JUNK = /^[\p{M}\p{Lm}]+/u;
+var WHITESPACE = /\s+/u;
+var EMAIL_SPLIT = /[._-]+/;
+var ASIDES = /<[^>]*>|\([^)]*\)/gu;
+var SUFFIX = /^(jr|sr|ii|iii|iv|phd|md|mba|cpa|rn|dds|esq)$/iu;
+var TITLE = /^(dr|mr|mrs|ms|mx|miss|prof|rev|sir|dame)$/iu;
+var key = (word) => word.replace(/[^\p{L}\p{N}]/gu, "");
+var FIRST_CHARACTER = /^\P{M}\p{M}*/u;
+function firstGrapheme(text) {
+  return text.match(FIRST_CHARACTER)?.[0] ?? "";
+}
+function initial(word) {
+  const letter = firstGrapheme(word);
+  const upper = letter.toUpperCase().normalize("NFC");
+  if (/[\u1C90-\u1CBF]/u.test(upper)) return letter;
+  return firstGrapheme(upper) === upper ? upper : letter;
+}
+function fromWords(words) {
+  const kept = words.filter((word) => key(word).length > 0 && !/^\d/u.test(key(word)) && !word.includes("@"));
+  while (kept.length > 2 && SUFFIX.test(key(kept[kept.length - 1]))) kept.pop();
+  while (kept.length > 1 && TITLE.test(key(kept[0]))) kept.shift();
+  const letters = kept.map((word) => word.replace(NON_LETTER, "").replace(LEADING_JUNK, "")).filter((word) => word.length > 0);
+  if (letters.length === 0) return "";
+  if (letters.length === 1) return initial(letters[0]);
+  return initial(letters[0]) + initial(letters[letters.length - 1]);
+}
+function fromEmail(email) {
+  const trimmed = email.replace(/^[<@]+/u, "");
+  const at = trimmed.lastIndexOf("@");
+  const local = (at === -1 ? trimmed : trimmed.slice(0, at)).split("+")[0];
+  return fromWords(local.split(EMAIL_SPLIT));
+}
+function deriveAvatarInitials(name, email) {
+  const raw = (name ?? "").normalize("NFC");
+  const cleanName = raw.replace(ASIDES, " ").split(",")[0].trim();
+  const bracketed = /<([^>]*@[^>]*)>/u.exec(raw)?.[1] ?? "";
+  const cleanEmail = (email ?? "").normalize("NFC").trim();
+  const looksLikeEmail = cleanName.includes("@") && !/\s/u.test(cleanName);
+  const fromName = looksLikeEmail ? fromEmail(cleanName) : fromWords(cleanName.split(WHITESPACE));
+  return fromName || fromEmail(bracketed) || fromEmail(cleanEmail);
+}
+var sizeClasses5 = {
+  xs: "size-7 text-xs",
+  sm: "size-8 text-xs",
+  md: "size-10 text-sm",
+  lg: "size-12 text-base"
+};
+var iconSizes = { xs: 14, sm: 16, md: 20, lg: 24 };
+var useIsomorphicLayoutEffect3 = typeof window === "undefined" ? useEffect : useLayoutEffect;
+function Avatar({
+  name,
+  email,
+  src,
+  size = "md",
+  referrerPolicy = "no-referrer",
+  className
+}) {
+  const [result, setResult] = useState(null);
+  const imgRef = useRef(null);
+  const image = src || null;
+  if (!image && result !== null) setResult(null);
+  const status = !image ? "idle" : result?.src === image ? result.status : "loading";
+  const initials = deriveAvatarInitials(name, email);
+  const showsPhoto = status === "loaded";
+  function settle(target, next) {
+    setResult(
+      (prev) => prev?.src === target && prev.status === next ? prev : { src: target, status: next }
+    );
+  }
+  useIsomorphicLayoutEffect3(() => {
+    const el = imgRef.current;
+    if (!image || !el?.complete || !el.currentSrc) return;
+    if (el.naturalWidth > 0) {
+      settle(image, "loaded");
+      return;
+    }
+    if (typeof el.decode !== "function") return;
+    let current = true;
+    el.decode().then(
+      () => current && settle(image, "loaded"),
+      () => {
+      }
+    );
+    return () => {
+      current = false;
+    };
+  }, [image]);
+  return /* @__PURE__ */ jsxs(
+    "span",
+    {
+      "aria-hidden": "true",
+      className: cn(
+        "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden rounded-full bg-accent-muted text-accent-text font-semibold",
+        // A photo with transparent pixels shows the page behind it, not amber.
+        showsPhoto && "bg-transparent",
+        sizeClasses5[size],
+        className
+      ),
+      children: [
+        !showsPhoto && (initials || /* @__PURE__ */ jsx(UserRound, { size: iconSizes[size] })),
+        image && status !== "error" && // Transparent, not hidden, until it loads: a browser never starts a
+        // lazy image that is display:none.
+        /* @__PURE__ */ jsx(
+          "img",
+          {
+            ref: imgRef,
+            src: image,
+            alt: "",
+            referrerPolicy,
+            loading: "lazy",
+            decoding: "async",
+            draggable: false,
+            onLoad: () => settle(image, "loaded"),
+            onError: () => settle(image, "error"),
+            className: cn(
+              "absolute inset-0 size-full object-cover",
+              status === "loaded" ? "opacity-100" : "opacity-0"
+            )
+          },
+          image
+        )
+      ]
+    }
+  );
 }
 function PageHeader({ title, description, actions, back, className }) {
   const BackLink = back?.as ?? "a";
@@ -5412,12 +5540,12 @@ function useChartSeries(series, data, context) {
     [allSeries, hidden]
   );
   const toggle = (index) => {
-    const key = allSeries[index]?.key;
-    if (!key) return;
+    const key2 = allSeries[index]?.key;
+    if (!key2) return;
     setHidden((prev) => {
       const next = new Set(prev);
-      if (next.has(key)) next.delete(key);
-      else if (prev.size < allSeries.length - 1) next.add(key);
+      if (next.has(key2)) next.delete(key2);
+      else if (prev.size < allSeries.length - 1) next.add(key2);
       return next;
     });
   };
@@ -6077,8 +6205,8 @@ function MonthGrid({
     )) }),
     /* @__PURE__ */ jsx("div", { role: "rowgroup", className: "divide-y divide-border overflow-hidden rounded-lg border border-border", children: monthWeeks(month).map((week, w) => /* @__PURE__ */ jsx("div", { role: "row", className: "grid grid-cols-7 divide-x divide-border", children: week.map((date, d) => {
       if (!date) return /* @__PURE__ */ jsx("div", { role: "cell", className: "bg-bg" }, `blank-${d}`);
-      const key = dateKey(date);
-      const day = { key, isToday: key === today, isWeekend: isWeekend(date) };
+      const key2 = dateKey(date);
+      const day = { key: key2, isToday: key2 === today, isWeekend: isWeekend(date) };
       return /* @__PURE__ */ jsx(
         "div",
         {
@@ -6088,7 +6216,7 @@ function MonthGrid({
           className: cn("min-w-0", dayClassName?.(date, day)),
           children: renderDay(date, day)
         },
-        key
+        key2
       );
     }) }, w)) })
   ] });
@@ -6156,9 +6284,9 @@ function MonthCalendar({
       max,
       ariaLabel,
       className,
-      renderDay: (cell, key) => {
-        const open = available ? available.has(key) : true;
-        const isSelected = key === selected;
+      renderDay: (cell, key2) => {
+        const open = available ? available.has(key2) : true;
+        const isSelected = key2 === selected;
         return /* @__PURE__ */ jsx(
           Button,
           {
@@ -6169,7 +6297,7 @@ function MonthCalendar({
             disabled: !open,
             "aria-label": `${cell.day} ${monthLabel(month)}${open ? "" : `, ${unavailableLabel}`}`,
             "aria-pressed": isSelected,
-            onClick: () => onSelect(key),
+            onClick: () => onSelect(key2),
             children: cell.day
           }
         );
@@ -6177,10 +6305,10 @@ function MonthCalendar({
     }
   );
 }
-function nextDayRange(value, key) {
-  if (!value.start || value.end) return { start: key, end: null };
-  if (key < value.start) return { start: key, end: null };
-  return { start: value.start, end: key };
+function nextDayRange(value, key2) {
+  if (!value.start || value.end) return { start: key2, end: null };
+  if (key2 < value.start) return { start: key2, end: null };
+  return { start: value.start, end: key2 };
 }
 function DayRangePicker({
   month,
@@ -6211,13 +6339,13 @@ function DayRangePicker({
       className,
       gridClassName: "gap-y-1",
       onGridMouseLeave: () => setHovered(null),
-      renderDay: (cell, key) => {
-        const open = (!firstDay || key >= firstDay) && (!lastDay || key <= lastDay);
-        const isStart = key === value.start;
-        const isEnd = key === value.end;
-        const inBand = Boolean(value.start && end && key >= value.start && key <= end);
+      renderDay: (cell, key2) => {
+        const open = (!firstDay || key2 >= firstDay) && (!lastDay || key2 <= lastDay);
+        const isStart = key2 === value.start;
+        const isEnd = key2 === value.end;
+        const inBand = Boolean(value.start && end && key2 >= value.start && key2 <= end);
         const inside = inBand && !isStart && !isEnd;
-        const reason = muted?.[key] ?? (muteWeekends && isWeekend(cell) ? "weekend" : null);
+        const reason = muted?.[key2] ?? (muteWeekends && isWeekend(cell) ? "weekend" : null);
         const position = isStart && isEnd ? ", first and last day" : isStart ? ", first day" : isEnd ? ", last day" : inside && value.end ? ", in range" : "";
         return /* @__PURE__ */ jsx(
           Button,
@@ -6228,8 +6356,8 @@ function DayRangePicker({
             className: cn(
               "h-9 w-full",
               inBand ? "rounded-none" : "rounded-md",
-              inBand && key === value.start && "rounded-l-md",
-              inBand && key === end && "rounded-r-md",
+              inBand && key2 === value.start && "rounded-l-md",
+              inBand && key2 === end && "rounded-r-md",
               inside && "bg-accent-muted text-accent-text hover:bg-accent-muted",
               reason && !(isStart || isEnd) && "text-text-faint"
             ),
@@ -6237,10 +6365,10 @@ function DayRangePicker({
             title: reason ?? void 0,
             "aria-label": `${cell.day} ${monthLabel(month)}${reason ? `, ${reason}` : ""}${position}${open ? "" : `, ${unavailableLabel}`}`,
             "aria-pressed": isStart || isEnd,
-            onMouseEnter: () => setHovered(key),
-            onFocus: () => setHovered(key),
+            onMouseEnter: () => setHovered(key2),
+            onFocus: () => setHovered(key2),
             onBlur: () => setHovered(null),
-            onClick: () => onChange(nextDayRange(value, key)),
+            onClick: () => onChange(nextDayRange(value, key2)),
             children: cell.day
           }
         );
@@ -6390,16 +6518,16 @@ function createDefaultApi(baseUrl = "", extraHeaders = {}) {
 function cellKey(contractId, date) {
   return `${contractId}::${date}`;
 }
-function parseCellKey(key) {
-  const [contractIdStr, date] = key.split("::");
+function parseCellKey(key2) {
+  const [contractIdStr, date] = key2.split("::");
   return { contractId: parseInt(contractIdStr), date };
 }
 function diffGrids(before, after) {
   const changed = [];
-  for (const key of /* @__PURE__ */ new Set([...Object.keys(before), ...Object.keys(after)])) {
-    const hours = after[key] ?? null;
-    if (hours !== (before[key] ?? null)) {
-      const { contractId, date } = parseCellKey(key);
+  for (const key2 of /* @__PURE__ */ new Set([...Object.keys(before), ...Object.keys(after)])) {
+    const hours = after[key2] ?? null;
+    if (hours !== (before[key2] ?? null)) {
+      const { contractId, date } = parseCellKey(key2);
       changed.push({ contractId, date, hours });
     }
   }
@@ -6899,13 +7027,13 @@ function TimesheetTable({
     return () => window.removeEventListener("beforeunload", handleBeforeUnload);
   }, [isDirty]);
   const handleCellChange = (contractId, date, value) => {
-    const key = cellKey(contractId, date);
+    const key2 = cellKey(contractId, date);
     if (value === "" || value === null) {
-      setGridData((prev) => ({ ...prev, [key]: null }));
+      setGridData((prev) => ({ ...prev, [key2]: null }));
     } else {
       const num = parseFloat(value);
       if (!isNaN(num) && num >= 0 && num <= 24) {
-        setGridData((prev) => ({ ...prev, [key]: num }));
+        setGridData((prev) => ({ ...prev, [key2]: num }));
       }
     }
   };
@@ -6991,8 +7119,8 @@ function TimesheetTable({
     if (viewMode === "weekly") {
       return activeContracts.reduce((sum, c) => sum + getRowTotal(c.id), 0);
     }
-    return Object.entries(gridData).reduce((sum, [key, val]) => {
-      const { contractId } = parseCellKey(key);
+    return Object.entries(gridData).reduce((sum, [key2, val]) => {
+      const { contractId } = parseCellKey(key2);
       return activeContracts.some((c) => c.id === contractId) ? sum + (val || 0) : sum;
     }, 0);
   };
@@ -7129,8 +7257,8 @@ function TimesheetTable({
             return /* @__PURE__ */ jsxs(TableRow, { className: tableRowHoverClass, children: [
               /* @__PURE__ */ jsx(TableCell, { children: /* @__PURE__ */ jsx(ContractName, { contract }) }),
               weekDates.map((date, dayIdx) => {
-                const key = cellKey(contract.id, date);
-                const value = gridData[key];
+                const key2 = cellKey(contract.id, date);
+                const value = gridData[key2];
                 const isOutside = !contractCoversDay(contract, date);
                 const timeOffIndex = timeOffIndexForDay(date, timeOffs);
                 const holiday = holidays.find((h) => h.date === date);
@@ -7142,7 +7270,7 @@ function TimesheetTable({
                       HoursInput,
                       {
                         ref: (el) => {
-                          inputRefs.current[key] = el;
+                          inputRefs.current[key2] = el;
                         },
                         "aria-label": `Hours for ${contract.projectName} on ${dayLabel(date)}${timeOffIndex === null ? "" : `, time off: ${timeOffs[timeOffIndex].type}`}${holiday ? `, holiday: ${holiday.name}${holiday.part === "pm" ? ", afternoon off" : ""}` : ""}`,
                         value,
@@ -7635,8 +7763,8 @@ function removeOwnedScript() {
 }
 function waitForGoogleMaps() {
   if (hasGoogleImporter()) return Promise.resolve();
-  const key = getApiKey2();
-  if (!key) return Promise.reject(new Error("Google address suggestions are not configured"));
+  const key2 = getApiKey2();
+  if (!key2) return Promise.reject(new Error("Google address suggestions are not configured"));
   return new Promise((resolve, reject) => {
     let script = document.getElementById(GOOGLE_MAPS_SCRIPT_ID);
     let settled = false;
@@ -7666,7 +7794,7 @@ function waitForGoogleMaps() {
       script = document.createElement("script");
       script.id = GOOGLE_MAPS_SCRIPT_ID;
       script.dataset.carbonOwned = "true";
-      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&loading=async`;
+      script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key2)}&v=weekly&loading=async`;
       script.async = true;
     }
     script.addEventListener("load", handleLoad, { once: true });
@@ -8292,4 +8420,4 @@ function SignOutPage({
   );
 }
 
-export { AccountCombobox, AddressAutocomplete, AddressAutocomplete2 as AddressCombobox, Alert, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, AppLauncher, AppSidebar, AppSidebarGroup, AppSidebarItem, AppSidebarTrigger, Badge, BarChart, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, CATEGORICAL_PALETTE, CHART_GRID_COLOR, CHART_LABEL_STYLE, CHART_NEUTRAL_COLOR, CHART_SERIES_LIMIT, CHART_TICK_CATEGORY, CHART_TICK_VALUE, Card, CardHeader, CategoryChip, ChartCard, ChartDataTable, ChartEmpty, ChartLegend, ChartSkeleton, ChartSliceTooltipContent, ChartTooltipContent, Checkbox, CheckboxGroup, CommandGroup, CommandItem, CommandPalette, ConfirmProvider, DataTable, DateRangePicker, DayRangePicker, DefinitionItem, DefinitionList, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DonutChart, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, EMPTY_POSTAL_ADDRESS, EmptyState, EventCalendar, FileInput, FileViewer, FileViewerPanel, FilterBar, FormField, HoverCard, HoverCardContent, HoverCardTrigger, IMAGE_ALIGNMENTS, Input, Label, LineChart, MAX_CHIP_SEGMENTS, MAX_TABLE_SPAN, Money, MoneyInput, Monogram, MonthCalendar, MultiSelect, MultiStatusFilter, NEUTRAL_CATEGORICAL_COLOR, OVERFLOW_SEGMENT_COLOR, PageHeader, Pagination, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductMark, Progress, RICH_TEXT_EXTENDED_TAGS, RICH_TEXT_IMAGE_TAGS, RICH_TEXT_PROSE, RICH_TEXT_TABLE_TAGS, RICH_TEXT_TAGS, RadioGroup, RadioGroupItem, RichTextEditor, RichTextView, ScrollArea, SearchSelect, SegmentedControl, Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, SignInPage, SignOutPage, Skeleton, Spinner, StatCard, StatusBadge, StatusIndicator, StructuredAddressInput, Swatch, Switch, THEME_SCRIPT, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TextLink, Textarea, ThemeProvider, ThemeToggle, TimesheetTable, ToastProvider, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, VideoViewer, WEEKDAY_LABELS, addDays, alertVariants, badgeVariants, buttonVariants, capSeries, cardVariants, cn, compareMonths, createDefaultApi, createSegmentTracker, dateKey, daysInMonth, formatCalendarDate, formatChartValue, formatDate, formatDateKey, formatMoney, formatPeriodLabel, getCategoricalColor, getCategoricalSegments, imageAlignmentAttributes, isAllowedEditorHref, isPostalAddressDraftComplete, isRichTextEmpty, isWeekend, linkHrefErrorMessage, monthLabel, monthOfKey, monthWeeks, nextDayRange, normalizeLinkHref, parseDateKey, parseGooglePlaceAddress, postalAddressFromDraft, postalAddressToDraft, resolveSeriesColors, richTextTags, safeHref, safeImageAlignment, safeTableSpan, sanitizeRichText, seriesColor, shiftMonth, startOfWeek, themeScript, toast, todayIn, useConfirm, useTheme, useToast, weekdayOf };
+export { AccountCombobox, AddressAutocomplete, AddressAutocomplete2 as AddressCombobox, Alert, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, AppLauncher, AppSidebar, AppSidebarGroup, AppSidebarItem, AppSidebarTrigger, Avatar, Badge, BarChart, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, CATEGORICAL_PALETTE, CHART_GRID_COLOR, CHART_LABEL_STYLE, CHART_NEUTRAL_COLOR, CHART_SERIES_LIMIT, CHART_TICK_CATEGORY, CHART_TICK_VALUE, Card, CardHeader, CategoryChip, ChartCard, ChartDataTable, ChartEmpty, ChartLegend, ChartSkeleton, ChartSliceTooltipContent, ChartTooltipContent, Checkbox, CheckboxGroup, CommandGroup, CommandItem, CommandPalette, ConfirmProvider, DataTable, DateRangePicker, DayRangePicker, DefinitionItem, DefinitionList, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DonutChart, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, EMPTY_POSTAL_ADDRESS, EmptyState, EventCalendar, FileInput, FileViewer, FileViewerPanel, FilterBar, FormField, HoverCard, HoverCardContent, HoverCardTrigger, IMAGE_ALIGNMENTS, Input, Label, LineChart, MAX_CHIP_SEGMENTS, MAX_TABLE_SPAN, Money, MoneyInput, Monogram, MonthCalendar, MultiSelect, MultiStatusFilter, NEUTRAL_CATEGORICAL_COLOR, OVERFLOW_SEGMENT_COLOR, PageHeader, Pagination, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductMark, Progress, RICH_TEXT_EXTENDED_TAGS, RICH_TEXT_IMAGE_TAGS, RICH_TEXT_PROSE, RICH_TEXT_TABLE_TAGS, RICH_TEXT_TAGS, RadioGroup, RadioGroupItem, RichTextEditor, RichTextView, ScrollArea, SearchSelect, SegmentedControl, Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, SignInPage, SignOutPage, Skeleton, Spinner, StatCard, StatusBadge, StatusIndicator, StructuredAddressInput, Swatch, Switch, THEME_SCRIPT, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TextLink, Textarea, ThemeProvider, ThemeToggle, TimesheetTable, ToastProvider, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, VideoViewer, WEEKDAY_LABELS, addDays, alertVariants, badgeVariants, buttonVariants, capSeries, cardVariants, cn, compareMonths, createDefaultApi, createSegmentTracker, dateKey, daysInMonth, deriveAvatarInitials, formatCalendarDate, formatChartValue, formatDate, formatDateKey, formatMoney, formatPeriodLabel, getCategoricalColor, getCategoricalSegments, imageAlignmentAttributes, isAllowedEditorHref, isPostalAddressDraftComplete, isRichTextEmpty, isWeekend, linkHrefErrorMessage, monthLabel, monthOfKey, monthWeeks, nextDayRange, normalizeLinkHref, parseDateKey, parseGooglePlaceAddress, postalAddressFromDraft, postalAddressToDraft, resolveSeriesColors, richTextTags, safeHref, safeImageAlignment, safeTableSpan, sanitizeRichText, seriesColor, shiftMonth, startOfWeek, themeScript, toast, todayIn, useConfirm, useTheme, useToast, weekdayOf };

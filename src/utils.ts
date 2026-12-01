@@ -30,6 +30,8 @@
 
 export { cn } from "./lib/cn";
 export { formatMoney, formatDate, formatPeriodLabel } from "./lib/format";
+/** The letters `Avatar` shows, for a server component that needs them too. */
+export { deriveAvatarInitials } from "./components/ui/avatar-initials";
 
 /**
  * The rich-text helpers belong here more than anything else does. Stored rich

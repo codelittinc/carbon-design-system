@@ -51,6 +51,10 @@ function deriveInitials(name: string): string {
  * tile that stands in for someone else's logo, beside a name the page already
  * shows. It is decorative and hidden from screen readers, so put the name in
  * visible text or in the surrounding link's label.
+ *
+ * Not for a person. A person is an `Avatar` (a circle); never add
+ * `rounded-full` to a monogram to make one. A Carbon app's own brand is a
+ * `ProductMark`.
  */
 export function Monogram({
   name,
