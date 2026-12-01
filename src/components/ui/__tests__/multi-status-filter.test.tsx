@@ -134,3 +134,11 @@ describe("MultiStatusFilter All / Clear", () => {
     expect(screen.getByRole("button", { name: "Clear" })).toBeDisabled();
   });
 });
+
+describe("MultiStatusFilter popover label", () => {
+  it("is drawn in the secondary text color, which passes contrast on dark surfaces", async () => {
+    render(<Harness initial={[]} />);
+    await userEvent.setup().click(trigger());
+    expect(screen.getByText("Status", { selector: "span" })).toHaveClass("text-text-secondary");
+  });
+});

@@ -25,4 +25,10 @@ describe("Label", () => {
     expect(screen.getByText("*")).toBeInTheDocument();
     expect(screen.getByRole("textbox", { name: "Name" })).toBeInTheDocument();
   });
+
+  it("uses the secondary text color, which passes contrast on dark surfaces", () => {
+    render(<Label htmlFor="x">Name</Label>);
+    expect(screen.getByText("Name")).toHaveClass("text-text-secondary");
+    expect(screen.getByText("Name")).not.toHaveClass("text-text-muted");
+  });
 });
