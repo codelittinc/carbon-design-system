@@ -2,7 +2,7 @@
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import * as React2 from 'react';
-import { forwardRef, createContext, useRef, useEffect, useState, useImperativeHandle, useSyncExternalStore, useMemo, useContext, useLayoutEffect, useCallback, Children, useId, Fragment as Fragment$1, isValidElement, cloneElement } from 'react';
+import { forwardRef, createContext, useRef, useEffect, useCallback, useState, useImperativeHandle, useSyncExternalStore, useMemo, useContext, useLayoutEffect, Children, useId, Fragment as Fragment$1, isValidElement, cloneElement } from 'react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { Slot, Slottable } from '@radix-ui/react-slot';
 import { cva } from 'class-variance-authority';
@@ -1902,6 +1902,9 @@ var TooltipContent = forwardRef(({ className, sideOffset = 4, ...props }, ref) =
 ) }));
 TooltipContent.displayName = "TooltipContent";
 var MD_QUERY = "(min-width: 48rem)";
+function isNewTabClick(event) {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+}
 var SKELETON_ROWS = 6;
 var AppSidebarContext = createContext({
   place: "none",
@@ -1950,7 +1953,10 @@ function NavBody({
       "aria-label": label,
       "aria-busy": loading || void 0,
       className: "min-h-0 flex-1 overflow-y-auto px-2 py-3",
-      children: loading ? /* @__PURE__ */ jsx("div", { role: "status", "aria-label": loadingLabel, className: "space-y-2", children: Array.from({ length: SKELETON_ROWS }, (_, i) => /* @__PURE__ */ jsx(Skeleton, { "aria-hidden": "true", className: cn("w-full", inSheet ? "h-10" : "h-7") }, i)) }) : children
+      children: loading ? /* @__PURE__ */ jsxs("div", { role: "status", "aria-label": loadingLabel, className: "space-y-2", children: [
+        /* @__PURE__ */ jsx("span", { className: "sr-only", children: loadingLabel }),
+        Array.from({ length: SKELETON_ROWS }, (_, i) => /* @__PURE__ */ jsx(Skeleton, { "aria-hidden": "true", className: cn("w-full", inSheet ? "h-10" : "h-7") }, i))
+      ] }) : children
     }
   );
 }
@@ -2013,11 +2019,24 @@ var AppSidebar = forwardRef(
     };
     const closeSheet = () => onMobileOpenChange(false);
     const asideRef = useRef(null);
-    const setAsideRef = (node) => {
-      asideRef.current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    };
+    const setAsideRef = useCallback(
+      (node) => {
+        asideRef.current = node;
+        if (typeof ref === "function") {
+          const cleanup = ref(node);
+          if (typeof cleanup === "function") {
+            return () => {
+              asideRef.current = null;
+              cleanup();
+            };
+          }
+        } else if (ref) {
+          ref.current = node;
+        }
+        return void 0;
+      },
+      [ref]
+    );
     return /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx(
         "aside",
@@ -2030,8 +2049,8 @@ var AppSidebar = forwardRef(
           ),
           children: /* @__PURE__ */ jsxs(TooltipProvider, { delayDuration: 400, children: [
             /* @__PURE__ */ jsx(BrandRow, { name: productName, initial: productInitial, link: brandLink, compact: collapsed }),
-            belowBrand && !collapsed ? /* @__PURE__ */ jsx("div", { className: "shrink-0 border-b border-border-subtle px-3 py-2", children: belowBrand }) : null,
-            /* @__PURE__ */ jsx(AppSidebarContext.Provider, { value: { place: "aside", collapsed }, children: /* @__PURE__ */ jsx(NavBody, { label: navLabel, loading, loadingLabel, inSheet: false, children }) }),
+            belowBrand && !mobileOpen ? /* @__PURE__ */ jsx("div", { className: cn("shrink-0 border-b border-border-subtle px-3 py-2", collapsed && "hidden"), children: belowBrand }) : null,
+            /* @__PURE__ */ jsx(AppSidebarContext.Provider, { value: { place: "aside", collapsed }, children: /* @__PURE__ */ jsx(NavBody, { label: navLabel, loading, loadingLabel, inSheet: false, children: mobileOpen ? null : children }) }),
             /* @__PURE__ */ jsx(
               Button,
               {
@@ -2060,10 +2079,19 @@ var AppSidebar = forwardRef(
           children: [
             /* @__PURE__ */ jsx(SheetHeader, { className: "pl-4 pr-12", children: /* @__PURE__ */ jsx(SheetTitle, { className: "font-normal", children: brandLink ? (
               // The same home link as the desktop brand; picking it closes the Sheet.
-              /* @__PURE__ */ jsxs(Slot, { className: cn("inline-flex rounded-md", focusRing), onClick: closeSheet, children: [
-                /* @__PURE__ */ jsx(ProductMark, { name: productName, initial: productInitial }),
-                /* @__PURE__ */ jsx(Slottable, { children: brandLink })
-              ] })
+              /* @__PURE__ */ jsxs(
+                Slot,
+                {
+                  className: cn("inline-flex rounded-md", focusRing),
+                  onClick: (event) => {
+                    if (!isNewTabClick(event)) closeSheet();
+                  },
+                  children: [
+                    /* @__PURE__ */ jsx(ProductMark, { name: productName, initial: productInitial }),
+                    /* @__PURE__ */ jsx(Slottable, { children: brandLink })
+                  ]
+                }
+              )
             ) : /* @__PURE__ */ jsx(ProductMark, { name: productName, initial: productInitial }) }) }),
             belowBrand ? /* @__PURE__ */ jsx("div", { className: "border-b border-border px-3 py-2", children: belowBrand }) : null,
             sheetOnly ? /* @__PURE__ */ jsx("div", { className: "border-b border-border px-3 py-2", children: sheetOnly }) : null,
@@ -2106,8 +2134,7 @@ var AppSidebarItem = forwardRef(
         className: cn(appSidebarItemClass(active, { place, collapsed }), className),
         onClick: (event) => {
           onClick?.(event);
-          const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
-          if (!newTab) onNavigate?.();
+          if (!isNewTabClick(event)) onNavigate?.();
         },
         children: [
           /* @__PURE__ */ jsx(Icon2, { size: 16, "aria-hidden": "true", className: cn("shrink-0", active && "text-accent-text") }),

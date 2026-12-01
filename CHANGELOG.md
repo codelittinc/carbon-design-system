@@ -18,8 +18,9 @@ uses it as the GitHub Release notes.
   - **Controlled only.** `collapsed` / `onCollapsedChange` and `mobileOpen` / `onMobileOpenChange` are required. The sidebar never reads the URL or touches `localStorage` or cookies: keeping the collapsed state, and working out which route is active, stay in your app.
   - **Items take your router's link with `asChild`, passed empty.** The icon and label go inside it, and its `href`, `onClick` and `data-*` attributes are kept. A lazy child from a server component works too. Put class overrides on `AppSidebarItem`, not on the link.
   - **Groups:** `heading` is optional (`""` or `null` draws no heading). A group with no items draws nothing.
-  - **Slots:** `belowBrand` (under the brand; hidden in the rail; under the Sheet's title on a phone) and `sheetOnly` (only in the Sheet). Slot content is drawn in both places while the Sheet is open, so give any ids in it `useId`.
-  - **Other props:** `brandLink` (an empty link element that makes the brand row a link), `loading` (6 skeleton rows; the nav gets `aria-busy`), `sheetClassName`, and the labels `navLabel` ("Primary navigation"), `loadingLabel` ("Loading navigation"), `collapseLabel` ("Collapse sidebar"), `expandLabel` ("Expand sidebar") and, on the trigger, `label` ("Open navigation").
+  - **Slots:** `belowBrand` (under the brand; hidden in the rail, but kept mounted; under the Sheet's title on a phone) and `sheetOnly` (only in the Sheet). Each item and slot is mounted once: while the Sheet is open the aside drops them, so an item's `ref`, `id` or `data-tour` always points at the copy on screen. Slot content mounts afresh when the Sheet opens and closes, so keep its state (a mode, a period) in your app and pass it in.
+  - **Breakpoint:** the sidebar switches at Tailwind's default `md` (48rem) in both CSS and JS. Don't change `--breakpoint-md` in an app that uses it.
+  - **Other props:** `brandLink` (an empty link element that makes the brand row a link), `loading` (6 skeleton rows; the nav gets `aria-busy`, and "Loading navigation" is announced), `sheetClassName`, and the labels `navLabel` ("Primary navigation"), `loadingLabel` ("Loading navigation"), `collapseLabel` ("Collapse sidebar"), `expandLabel` ("Expand sidebar") and, on the trigger, `label` ("Open navigation").
 
   With Next.js:
 

@@ -79,10 +79,9 @@ const LONG: Group[] = [
 ];
 
 /** A Backbone-style period picker, for the phone-only slot. Ids come from useId: slot content is drawn twice. */
-function PeriodSelect() {
+function PeriodSelect({ period, setPeriod }: { period: string; setPeriod: (period: string) => void }) {
   const { t } = useTranslation("appSidebar");
   const id = useId();
-  const [period, setPeriod] = useState("2026-06");
   return (
     <div className="space-y-1">
       <Label htmlFor={id}>{t("period")}</Label>
@@ -100,9 +99,9 @@ function PeriodSelect() {
   );
 }
 
-function ModeSwitch() {
+/** Its value lives in Demo, as an app's would: slot content mounts afresh when the Sheet opens. */
+function ModeSwitch({ mode, setMode }: { mode: string | null; setMode: (mode: string | null) => void }) {
   const { t } = useTranslation("appSidebar");
-  const [mode, setMode] = useState<string | null>("operations");
   return (
     <SegmentedControl
       aria-label={t("mode")}
@@ -139,6 +138,8 @@ function Demo({ productName = "Gatekeeper", groups = GATEKEEPER, banner = false,
   const [collapsed, setCollapsed] = useState(initial.collapsed ?? false);
   const [mobileOpen, setMobileOpen] = useState(initial.mobileOpen ?? false);
   const [active, setActive] = useState("0-0");
+  const [mode, setMode] = useState<string | null>("operations");
+  const [period, setPeriod] = useState("2026-06");
   return (
     <div className="relative h-[640px] overflow-hidden rounded-md border border-border [transform:translateZ(0)]">
       {banner && (
@@ -152,8 +153,8 @@ function Demo({ productName = "Gatekeeper", groups = GATEKEEPER, banner = false,
         mobileOpen={mobileOpen}
         onMobileOpenChange={setMobileOpen}
         loading={initial.loading}
-        belowBrand={initial.modeSwitch ? <ModeSwitch /> : undefined}
-        sheetOnly={initial.period ? <PeriodSelect /> : undefined}
+        belowBrand={initial.modeSwitch ? <ModeSwitch mode={mode} setMode={setMode} /> : undefined}
+        sheetOnly={initial.period ? <PeriodSelect period={period} setPeriod={setPeriod} /> : undefined}
         className={banner ? "top-16 h-[calc(100%-4rem)]" : "h-full"}
       >
         {groups.map((group, g) => (
@@ -180,7 +181,7 @@ function Demo({ productName = "Gatekeeper", groups = GATEKEEPER, banner = false,
         )}
       >
         <div className="flex h-[var(--header-height)] items-center gap-2 border-b border-border-subtle px-4">
-          <AppSidebarTrigger onMobileOpenChange={setMobileOpen} />
+          <AppSidebarTrigger onMobileOpenChange={setMobileOpen} mobileOpen={mobileOpen} />
           <span className="text-sm font-medium text-text-primary">{t("pageTitle")}</span>
         </div>
         <p className="p-6 text-sm text-text-secondary">{t("pageBody")}</p>

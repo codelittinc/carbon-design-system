@@ -114,12 +114,13 @@ describe("AppSidebar phone Sheet", () => {
   });
 
   it("gives every Sheet item a 40px row and leaves desktop rows alone (25)", () => {
-    render(<Phone initialOpen />);
+    const { unmount } = render(<Phone initialOpen />);
     for (const link of within(screen.getByRole("dialog")).getAllByRole("link")) {
       expect(link).toHaveClass("min-h-10");
     }
-    const aside = screen.getByRole("complementary", { hidden: true });
-    for (const link of within(aside).getAllByRole("link", { hidden: true })) {
+    unmount();
+    render(<Phone />);
+    for (const link of within(screen.getByRole("complementary")).getAllByRole("link")) {
       expect(link).not.toHaveClass("min-h-10");
     }
   });

@@ -109,14 +109,16 @@ describe("AppSidebar accessibility", () => {
 });
 
 describe("AppSidebar slots and loading", () => {
-  it("renders the under-brand slot only when expanded, and never the phone-only slot (18, 19)", () => {
+  it("shows the under-brand slot only when expanded, and never the phone-only slot (18, 19)", () => {
     const { rerender } = render(<Sidebar belowBrand={<span>Mode switch</span>} sheetOnly={<span>Period</span>} />);
     const aside = screen.getByRole("complementary");
     const slot = within(aside).getByText("Mode switch");
     expect(slot.compareDocumentPosition(screen.getByRole("navigation"))).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(screen.queryByText("Period")).not.toBeInTheDocument();
+    // Hidden in the rail, not unmounted, so the slot's own state survives.
     rerender(<Sidebar collapsed belowBrand={<span>Mode switch</span>} />);
-    expect(screen.queryByText("Mode switch")).not.toBeInTheDocument();
+    expect(screen.getByText("Mode switch")).toBe(slot);
+    expect(slot.parentElement).toHaveClass("hidden");
   });
 
   it("shows skeleton rows instead of links while loading (26)", () => {

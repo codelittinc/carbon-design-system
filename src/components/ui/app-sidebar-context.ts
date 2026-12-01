@@ -4,10 +4,20 @@ import { createContext, useContext } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Tailwind v4's `md` breakpoint, so the JS that closes the phone Sheet and the
- * CSS that hides the desktop aside switch at the same width.
+ * Tailwind v4's default `md` breakpoint, so the JS that closes the phone Sheet
+ * and the CSS that hides the desktop aside switch at the same width. An app
+ * that changes `--breakpoint-md` would put the two out of step: keep the
+ * default (every Carbon app does).
  */
 export const MD_QUERY = "(min-width: 48rem)";
+
+/**
+ * A Cmd, Ctrl, Shift or Alt click, or a non-primary button: the browser opens
+ * the link in a new tab or window, so the current page (and the Sheet) stays.
+ */
+export function isNewTabClick(event: { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean; altKey: boolean; button: number }): boolean {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+}
 
 /** How many placeholder rows the nav shows while `loading`. */
 export const SKELETON_ROWS = 6;

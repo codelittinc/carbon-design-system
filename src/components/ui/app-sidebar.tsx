@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useEffect, useRef, type ReactElement, type ReactNode } from "react";
+import { forwardRef, useCallback, useEffect, useRef, type ReactElement, type ReactNode } from "react";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
@@ -9,7 +9,7 @@ import { ProductMark } from "./product-mark";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./sheet";
 import { Skeleton } from "./skeleton";
 import { TooltipProvider } from "./tooltip";
-import { AppSidebarContext, MD_QUERY, SKELETON_ROWS } from "./app-sidebar-context";
+import { AppSidebarContext, isNewTabClick, MD_QUERY, SKELETON_ROWS } from "./app-sidebar-context";
 
 export interface AppSidebarProps {
   /** Drawn with `ProductMark`; also the phone Sheet's title. */
@@ -93,6 +93,8 @@ function NavBody({
     >
       {loading ? (
         <div role="status" aria-label={loadingLabel} className="space-y-2">
+          {/* Live regions announce their text, not their label. */}
+          <span className="sr-only">{loadingLabel}</span>
           {Array.from({ length: SKELETON_ROWS }, (_, i) => (
             <Skeleton key={i} aria-hidden="true" className={cn("w-full", inSheet ? "h-10" : "h-7")} />
           ))}
@@ -186,12 +188,27 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
 
     const closeSheet = () => onMobileOpenChange(false);
 
+    // Stable, so a callback ref is not detached and reattached on every
+    // render; a React 19 ref's cleanup is passed back to React.
     const asideRef = useRef<HTMLElement | null>(null);
-    const setAsideRef = (node: HTMLElement | null) => {
-      asideRef.current = node;
-      if (typeof ref === "function") ref(node);
-      else if (ref) ref.current = node;
-    };
+    const setAsideRef = useCallback(
+      (node: HTMLElement | null) => {
+        asideRef.current = node;
+        if (typeof ref === "function") {
+          const cleanup: unknown = ref(node);
+          if (typeof cleanup === "function") {
+            return () => {
+              asideRef.current = null;
+              (cleanup as () => void)();
+            };
+          }
+        } else if (ref) {
+          ref.current = node;
+        }
+        return undefined;
+      },
+      [ref],
+    );
 
     return (
       <>
@@ -205,12 +222,18 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
         >
           <TooltipProvider delayDuration={400}>
             <BrandRow name={productName} initial={productInitial} link={brandLink} compact={collapsed} />
-            {belowBrand && !collapsed ? (
-              <div className="shrink-0 border-b border-border-subtle px-3 py-2">{belowBrand}</div>
+            {/* While the Sheet is open (below md, where the aside is hidden), the
+                aside drops its items and slot, so each is mounted once: an
+                item's ref, id or data-tour points at the copy on screen. In the
+                rail the slot is only hidden, so its own state survives. */}
+            {belowBrand && !mobileOpen ? (
+              <div className={cn("shrink-0 border-b border-border-subtle px-3 py-2", collapsed && "hidden")}>
+                {belowBrand}
+              </div>
             ) : null}
             <AppSidebarContext.Provider value={{ place: "aside", collapsed }}>
               <NavBody label={navLabel} loading={loading} loadingLabel={loadingLabel} inSheet={false}>
-                {children}
+                {mobileOpen ? null : children}
               </NavBody>
             </AppSidebarContext.Provider>
             <Button
@@ -243,7 +266,12 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
               <SheetTitle className="font-normal">
                 {brandLink ? (
                   // The same home link as the desktop brand; picking it closes the Sheet.
-                  <Slot className={cn("inline-flex rounded-md", focusRing)} onClick={closeSheet}>
+                  <Slot
+                    className={cn("inline-flex rounded-md", focusRing)}
+                    onClick={(event: React.MouseEvent) => {
+                      if (!isNewTabClick(event)) closeSheet();
+                    }}
+                  >
                     <ProductMark name={productName} initial={productInitial} />
                     <Slottable>{brandLink}</Slottable>
                   </Slot>

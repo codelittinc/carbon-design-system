@@ -16,11 +16,7 @@ import { cn } from "@/lib/cn";
 import { Button } from "./button";
 import { MenuIcon } from "./icons";
 import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
-import {
-  appSidebarHeadingClass,
-  appSidebarItemClass,
-  useAppSidebarContext,
-} from "./app-sidebar-context";
+import { appSidebarHeadingClass, appSidebarItemClass, isNewTabClick, useAppSidebarContext } from "./app-sidebar-context";
 
 /** Any icon component; every lucide icon (and every `*Icon` export here) fits. */
 export type AppSidebarIcon = ComponentType<{
@@ -113,8 +109,7 @@ export const AppSidebarItem = forwardRef<HTMLAnchorElement, AppSidebarItemProps>
           // Not gated on defaultPrevented: a router's link prevents the
           // default itself, and the Sheet still has to close. A modified or
           // non-primary click opens a new tab or window, so the page stays.
-          const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
-          if (!newTab) onNavigate?.();
+          if (!isNewTabClick(event)) onNavigate?.();
         }}
       >
         <Icon size={16} aria-hidden="true" className={cn("shrink-0", active && "text-accent-text")} />

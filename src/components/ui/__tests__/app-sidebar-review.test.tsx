@@ -142,3 +142,75 @@ describe("AppSidebar review follow-ups", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 });
+
+describe("AppSidebar second review follow-ups", () => {
+  it("mounts each item and slot once while the Sheet is open", async () => {
+    const itemRef = { current: null as HTMLAnchorElement | null };
+    const Tour = ({ open }: { open: boolean }) => (
+      <AppSidebar
+        productName="Gatekeeper"
+        collapsed={false}
+        onCollapsedChange={() => {}}
+        mobileOpen={open}
+        onMobileOpenChange={() => {}}
+        belowBrand={<span data-testid="slot">Mode</span>}
+      >
+        <AppSidebarGroup>
+          <AppSidebarItem ref={itemRef} href="/people" label="People" icon={UsersIcon} data-tour="nav-people" />
+        </AppSidebarGroup>
+      </AppSidebar>
+    );
+    const { rerender } = render(<Tour open={false} />);
+    expect(itemRef.current?.closest("aside")).not.toBeNull();
+    rerender(<Tour open />);
+    const tagged = document.querySelectorAll('[data-tour="nav-people"]');
+    expect(tagged).toHaveLength(1);
+    expect(tagged[0].closest('[role="dialog"]')).not.toBeNull();
+    expect(itemRef.current).toBe(tagged[0]);
+    expect(document.querySelectorAll('[data-testid="slot"]')).toHaveLength(1);
+    rerender(<Tour open={false} />);
+    expect(itemRef.current?.closest("aside")).not.toBeNull();
+  });
+
+  it("keeps a callback ref attached across re-renders", () => {
+    const ref = vi.fn();
+    const Bar = ({ collapsed }: { collapsed: boolean }) => (
+      <AppSidebar
+        ref={ref}
+        productName="Backbone"
+        collapsed={collapsed}
+        onCollapsedChange={() => {}}
+        mobileOpen={false}
+        onMobileOpenChange={() => {}}
+      />
+    );
+    const { rerender } = render(<Bar collapsed={false} />);
+    rerender(<Bar collapsed />);
+    rerender(<Bar collapsed={false} />);
+    expect(ref).toHaveBeenCalledTimes(1);
+    expect(ref.mock.calls[0][0]).toBeInstanceOf(HTMLElement);
+  });
+
+  it("keeps the Sheet open on a modified click on the brand", async () => {
+    const onOpenChange = vi.fn();
+    render(<Harness brandLink={<a href="/" />} onOpenChange={onOpenChange} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Open navigation" }));
+    const home = within(screen.getByRole("dialog")).getByRole("link", { name: "Backbone" });
+    fireEvent.click(home, { metaKey: true });
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+  });
+
+  it("says it is loading as live text, not only as a label", () => {
+    render(
+      <AppSidebar
+        productName="Backbone"
+        collapsed={false}
+        onCollapsedChange={() => {}}
+        mobileOpen={false}
+        onMobileOpenChange={() => {}}
+        loading
+      />,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Loading navigation");
+  });
+});
