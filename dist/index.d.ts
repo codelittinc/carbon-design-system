@@ -84,7 +84,7 @@ interface TagProps extends VariantProps<typeof badgeVariants> {
 declare function Tag({ children, variant, onRemove, removeLabel, disabled, className, }: TagProps): ReactElement;
 
 declare const cardVariants: (props?: ({
-    padding?: "sm" | "lg" | "none" | "md" | null | undefined;
+    padding?: "none" | "sm" | "md" | "lg" | null | undefined;
     hoverable?: boolean | null | undefined;
 } & class_variance_authority_types.ClassProp) | undefined) => string;
 interface CardProps extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {
@@ -559,6 +559,8 @@ interface AppSidebarTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonEle
     onMobileOpenChange: (open: boolean) => void;
     /** The button's accessible name. */
     label?: string;
+    /** Pass `AppSidebar`'s `mobileOpen` to announce whether the Sheet is open (`aria-expanded`). */
+    mobileOpen?: boolean;
 }
 /**
  * The menu button for an app's header that opens the phone Sheet. Hidden at

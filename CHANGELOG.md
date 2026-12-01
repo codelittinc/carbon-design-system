@@ -14,7 +14,7 @@ uses it as the GitHub Release notes.
 
 - **`AppSidebar`, `AppSidebarGroup`, `AppSidebarItem` and `AppSidebarTrigger`**: the shared app sidebar, so every Carbon app has the same navigation instead of its own copy. It has a collapsible icon rail, a phone menu, a loading state and slots under the brand. Your app passes the links, which item is active, and the collapsed and open state.
   - **Desktop (`md` and up):** a fixed left column, `--sidebar-width` wide, with `ProductMark` at the top and a collapse toggle at the bottom. Collapsed, it is a `--sidebar-collapsed-width` icon rail: headings become short dividers, and each item's label stays as screen-reader text and shows in a tooltip on hover and keyboard focus. `className` is merged last, so you can move it with `top-*` and `h-*` (for a banner above it).
-  - **Phone (below `md`):** a left Sheet with the same items, always expanded, with 40px rows. Put `AppSidebarTrigger` in your header to open it. Picking an item runs your `onClick` and then closes the Sheet, and so does reaching `md`. Focus goes back to the trigger when it closes.
+  - **Phone (below `md`):** a left Sheet with the same items, always expanded, with 40px rows. Put `AppSidebarTrigger` in your header to open it. Picking an item runs your `onClick` and then closes the Sheet (a Cmd, Ctrl, Shift or Alt click opens a new tab and leaves it open), and so does reaching `md`. Focus goes back to the trigger when it closes, or into the sidebar if the window grew past `md`. With `brandLink`, the Sheet's title links home too. Pass `mobileOpen` to `AppSidebarTrigger` as well so it announces the open state (`aria-expanded`); the collapse toggle announces its own.
   - **Controlled only.** `collapsed` / `onCollapsedChange` and `mobileOpen` / `onMobileOpenChange` are required. The sidebar never reads the URL or touches `localStorage` or cookies: keeping the collapsed state, and working out which route is active, stay in your app.
   - **Items take your router's link with `asChild`, passed empty.** The icon and label go inside it, and its `href`, `onClick` and `data-*` attributes are kept. A lazy child from a server component works too. Put class overrides on `AppSidebarItem`, not on the link.
   - **Groups:** `heading` is optional (`""` or `null` draws no heading). A group with no items draws nothing.
@@ -28,7 +28,7 @@ uses it as the GitHub Release notes.
   const [mobileOpen, setMobileOpen] = useState(false);
   const pathname = usePathname();
 
-  <AppSidebarTrigger onMobileOpenChange={setMobileOpen} />  {/* in your header */}
+  <AppSidebarTrigger onMobileOpenChange={setMobileOpen} mobileOpen={mobileOpen} />  {/* in your header */}
 
   <AppSidebar
     productName="Commissions"

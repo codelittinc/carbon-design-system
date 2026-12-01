@@ -152,8 +152,13 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
       const onChange = (event: MediaQueryListEvent) => {
         if (event.matches) onMobileOpenChangeRef.current(false);
       };
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
+      // Safari before 14 has only the older addListener/removeListener.
+      if (typeof query.addEventListener === "function") {
+        query.addEventListener("change", onChange);
+        return () => query.removeEventListener("change", onChange);
+      }
+      query.addListener(onChange);
+      return () => query.removeListener(onChange);
     }, [mobileOpen]);
 
     // Radix returns focus only to its own Dialog.Trigger, and ours sits in the
@@ -164,23 +169,34 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
       event.preventDefault();
       const saved = returnFocusRef.current;
       returnFocusRef.current = null;
-      if (saved && saved !== document.body && saved.isConnected) {
-        saved.focus();
-        return;
-      }
-      // focus() does nothing on a hidden trigger, so this lands on the visible one.
+      // focus() does nothing on a hidden element (the trigger is hidden once
+      // the window reaches md), so each step checks where focus landed.
+      const tryFocus = (el: HTMLElement | null | undefined) => {
+        if (!el || el === document.body || !el.isConnected) return false;
+        el.focus();
+        return document.activeElement === el;
+      };
+      if (tryFocus(saved)) return;
       for (const trigger of document.querySelectorAll<HTMLElement>("[data-app-sidebar-trigger]")) {
-        trigger.focus();
-        if (document.activeElement === trigger) return;
+        if (tryFocus(trigger)) return;
       }
+      // Widened past md: the aside is on screen, so start at its first control.
+      tryFocus(asideRef.current?.querySelector<HTMLElement>("a[href], button:not([disabled])"));
     };
 
     const closeSheet = () => onMobileOpenChange(false);
 
+    const asideRef = useRef<HTMLElement | null>(null);
+    const setAsideRef = (node: HTMLElement | null) => {
+      asideRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    };
+
     return (
       <>
         <aside
-          ref={ref}
+          ref={setAsideRef}
           className={cn(
             "fixed left-0 top-0 z-30 hidden h-dvh flex-col overflow-hidden border-r border-border-subtle bg-surface transition-[width] duration-200 ease-in-out motion-reduce:transition-none md:flex",
             collapsed ? "w-[var(--sidebar-collapsed-width)]" : "w-[var(--sidebar-width)]",
@@ -201,6 +217,7 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
               type="button"
               variant="ghost"
               aria-label={collapsed ? expandLabel : collapseLabel}
+              aria-expanded={!collapsed}
               onClick={() => onCollapsedChange(!collapsed)}
               className="h-10 w-full shrink-0 rounded-none border-t border-border-subtle text-text-muted hover:text-text-primary focus-visible:ring-inset"
             >
@@ -224,7 +241,15 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
           >
             <SheetHeader className="pl-4 pr-12">
               <SheetTitle className="font-normal">
-                <ProductMark name={productName} initial={productInitial} />
+                {brandLink ? (
+                  // The same home link as the desktop brand; picking it closes the Sheet.
+                  <Slot className={cn("inline-flex rounded-md", focusRing)} onClick={closeSheet}>
+                    <ProductMark name={productName} initial={productInitial} />
+                    <Slottable>{brandLink}</Slottable>
+                  </Slot>
+                ) : (
+                  <ProductMark name={productName} initial={productInitial} />
+                )}
               </SheetTitle>
             </SheetHeader>
             {belowBrand ? <div className="border-b border-border px-3 py-2">{belowBrand}</div> : null}

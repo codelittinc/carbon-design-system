@@ -98,6 +98,9 @@ export const AppSidebarItem = forwardRef<HTMLAnchorElement, AppSidebarItemProps>
     // Always controlled, so the tooltip never shows (or points
     // aria-describedby at missing content) while the sidebar is expanded.
     const [tooltipOpen, setTooltipOpen] = useState(false);
+    // Expanding hides the tooltip without Radix calling onOpenChange, so clear
+    // it here, or it reopens on its own the next time the rail collapses.
+    if (!collapsed && tooltipOpen) setTooltipOpen(false);
     const Comp = asChild ? Slot : "a";
     const link = (
       <Comp
@@ -108,8 +111,10 @@ export const AppSidebarItem = forwardRef<HTMLAnchorElement, AppSidebarItemProps>
         onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
           onClick?.(event);
           // Not gated on defaultPrevented: a router's link prevents the
-          // default itself, and the Sheet still has to close.
-          onNavigate?.();
+          // default itself, and the Sheet still has to close. A modified or
+          // non-primary click opens a new tab or window, so the page stays.
+          const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+          if (!newTab) onNavigate?.();
         }}
       >
         <Icon size={16} aria-hidden="true" className={cn("shrink-0", active && "text-accent-text")} />
@@ -144,6 +149,8 @@ export interface AppSidebarTriggerProps
   onMobileOpenChange: (open: boolean) => void;
   /** The button's accessible name. */
   label?: string;
+  /** Pass `AppSidebar`'s `mobileOpen` to announce whether the Sheet is open (`aria-expanded`). */
+  mobileOpen?: boolean;
 }
 
 /**
@@ -152,7 +159,7 @@ export interface AppSidebarTriggerProps
  * when the Sheet closes.
  */
 export const AppSidebarTrigger = forwardRef<HTMLButtonElement, AppSidebarTriggerProps>(
-  ({ onMobileOpenChange, label = "Open navigation", className, ...props }, ref) => (
+  ({ onMobileOpenChange, label = "Open navigation", mobileOpen, className, ...props }, ref) => (
     <Button
       ref={ref}
       {...props}
@@ -160,6 +167,7 @@ export const AppSidebarTrigger = forwardRef<HTMLButtonElement, AppSidebarTrigger
       variant="ghost"
       size="icon"
       aria-haspopup="dialog"
+      aria-expanded={mobileOpen}
       aria-label={label}
       data-app-sidebar-trigger=""
       className={cn("h-10 w-10 md:hidden", className)}

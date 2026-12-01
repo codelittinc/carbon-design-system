@@ -1988,29 +1988,41 @@ var AppSidebar = forwardRef(
       const onChange = (event) => {
         if (event.matches) onMobileOpenChangeRef.current(false);
       };
-      query.addEventListener("change", onChange);
-      return () => query.removeEventListener("change", onChange);
+      if (typeof query.addEventListener === "function") {
+        query.addEventListener("change", onChange);
+        return () => query.removeEventListener("change", onChange);
+      }
+      query.addListener(onChange);
+      return () => query.removeListener(onChange);
     }, [mobileOpen]);
     const returnFocusRef = useRef(null);
     const returnFocus = (event) => {
       event.preventDefault();
       const saved = returnFocusRef.current;
       returnFocusRef.current = null;
-      if (saved && saved !== document.body && saved.isConnected) {
-        saved.focus();
-        return;
-      }
+      const tryFocus = (el) => {
+        if (!el || el === document.body || !el.isConnected) return false;
+        el.focus();
+        return document.activeElement === el;
+      };
+      if (tryFocus(saved)) return;
       for (const trigger of document.querySelectorAll("[data-app-sidebar-trigger]")) {
-        trigger.focus();
-        if (document.activeElement === trigger) return;
+        if (tryFocus(trigger)) return;
       }
+      tryFocus(asideRef.current?.querySelector("a[href], button:not([disabled])"));
     };
     const closeSheet = () => onMobileOpenChange(false);
+    const asideRef = useRef(null);
+    const setAsideRef = (node) => {
+      asideRef.current = node;
+      if (typeof ref === "function") ref(node);
+      else if (ref) ref.current = node;
+    };
     return /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx(
         "aside",
         {
-          ref,
+          ref: setAsideRef,
           className: cn(
             "fixed left-0 top-0 z-30 hidden h-dvh flex-col overflow-hidden border-r border-border-subtle bg-surface transition-[width] duration-200 ease-in-out motion-reduce:transition-none md:flex",
             collapsed ? "w-[var(--sidebar-collapsed-width)]" : "w-[var(--sidebar-width)]",
@@ -2026,6 +2038,7 @@ var AppSidebar = forwardRef(
                 type: "button",
                 variant: "ghost",
                 "aria-label": collapsed ? expandLabel : collapseLabel,
+                "aria-expanded": !collapsed,
                 onClick: () => onCollapsedChange(!collapsed),
                 className: "h-10 w-full shrink-0 rounded-none border-t border-border-subtle text-text-muted hover:text-text-primary focus-visible:ring-inset",
                 children: collapsed ? /* @__PURE__ */ jsx(PanelLeft, { size: 16, "aria-hidden": "true" }) : /* @__PURE__ */ jsx(PanelLeftClose, { size: 16, "aria-hidden": "true" })
@@ -2045,7 +2058,13 @@ var AppSidebar = forwardRef(
           },
           onCloseAutoFocus: returnFocus,
           children: [
-            /* @__PURE__ */ jsx(SheetHeader, { className: "pl-4 pr-12", children: /* @__PURE__ */ jsx(SheetTitle, { className: "font-normal", children: /* @__PURE__ */ jsx(ProductMark, { name: productName, initial: productInitial }) }) }),
+            /* @__PURE__ */ jsx(SheetHeader, { className: "pl-4 pr-12", children: /* @__PURE__ */ jsx(SheetTitle, { className: "font-normal", children: brandLink ? (
+              // The same home link as the desktop brand; picking it closes the Sheet.
+              /* @__PURE__ */ jsxs(Slot, { className: cn("inline-flex rounded-md", focusRing), onClick: closeSheet, children: [
+                /* @__PURE__ */ jsx(ProductMark, { name: productName, initial: productInitial }),
+                /* @__PURE__ */ jsx(Slottable, { children: brandLink })
+              ] })
+            ) : /* @__PURE__ */ jsx(ProductMark, { name: productName, initial: productInitial }) }) }),
             belowBrand ? /* @__PURE__ */ jsx("div", { className: "border-b border-border px-3 py-2", children: belowBrand }) : null,
             sheetOnly ? /* @__PURE__ */ jsx("div", { className: "border-b border-border px-3 py-2", children: sheetOnly }) : null,
             /* @__PURE__ */ jsx(AppSidebarContext.Provider, { value: { place: "sheet", collapsed: false, onNavigate: closeSheet }, children: /* @__PURE__ */ jsx(NavBody, { label: navLabel, loading, loadingLabel, inSheet: true, children }) })
@@ -2076,6 +2095,7 @@ var AppSidebarItem = forwardRef(
   ({ label, icon: Icon2, active = false, asChild = false, className, onClick, children, ...props }, ref) => {
     const { place, collapsed, onNavigate } = useAppSidebarContext();
     const [tooltipOpen, setTooltipOpen] = useState(false);
+    if (!collapsed && tooltipOpen) setTooltipOpen(false);
     const Comp = asChild ? Slot : "a";
     const link = /* @__PURE__ */ jsxs(
       Comp,
@@ -2086,7 +2106,8 @@ var AppSidebarItem = forwardRef(
         className: cn(appSidebarItemClass(active, { place, collapsed }), className),
         onClick: (event) => {
           onClick?.(event);
-          onNavigate?.();
+          const newTab = event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+          if (!newTab) onNavigate?.();
         },
         children: [
           /* @__PURE__ */ jsx(Icon2, { size: 16, "aria-hidden": "true", className: cn("shrink-0", active && "text-accent-text") }),
@@ -2104,7 +2125,7 @@ var AppSidebarItem = forwardRef(
 );
 AppSidebarItem.displayName = "AppSidebarItem";
 var AppSidebarTrigger = forwardRef(
-  ({ onMobileOpenChange, label = "Open navigation", className, ...props }, ref) => /* @__PURE__ */ jsx(
+  ({ onMobileOpenChange, label = "Open navigation", mobileOpen, className, ...props }, ref) => /* @__PURE__ */ jsx(
     Button,
     {
       ref,
@@ -2113,6 +2134,7 @@ var AppSidebarTrigger = forwardRef(
       variant: "ghost",
       size: "icon",
       "aria-haspopup": "dialog",
+      "aria-expanded": mobileOpen,
       "aria-label": label,
       "data-app-sidebar-trigger": "",
       className: cn("h-10 w-10 md:hidden", className),
