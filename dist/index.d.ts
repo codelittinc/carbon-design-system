@@ -1,7 +1,7 @@
 import { RichTextFormatting, Theme } from './utils.js';
 export { CATEGORICAL_PALETTE, CategoricalSegment, IMAGE_ALIGNMENTS, ImageAlignment, LinkHrefOptions, LinkHrefReason, LinkHrefResult, MAX_CHIP_SEGMENTS, MAX_TABLE_SPAN, NEUTRAL_CATEGORICAL_COLOR, OVERFLOW_SEGMENT_COLOR, RICH_TEXT_EXTENDED_TAGS, RICH_TEXT_IMAGE_TAGS, RICH_TEXT_PROSE, RICH_TEXT_TABLE_TAGS, RICH_TEXT_TAGS, RichTextSanitizeOptions, THEME_SCRIPT, ThemeScriptOptions, cn, formatDate, formatMoney, formatPeriodLabel, getCategoricalColor, getCategoricalSegments, imageAlignmentAttributes, isAllowedEditorHref, isRichTextEmpty, linkHrefErrorMessage, normalizeLinkHref, richTextTags, safeHref, safeImageAlignment, safeTableSpan, sanitizeRichText, themeScript } from './utils.js';
 import * as react from 'react';
-import { ReactElement, ReactNode, ComponentPropsWithoutRef, AnchorHTMLAttributes, HTMLAttributes, VideoHTMLAttributes, ElementType } from 'react';
+import { ReactElement, ReactNode, ComponentPropsWithoutRef, AnchorHTMLAttributes, ComponentType, ButtonHTMLAttributes, HTMLAttributes, VideoHTMLAttributes, ElementType } from 'react';
 import * as class_variance_authority_types from 'class-variance-authority/types';
 import { VariantProps } from 'class-variance-authority';
 export { AlertCircle as AlertCircleIcon, Grip as AppsIcon, ArrowDown as ArrowDownIcon, ArrowLeft as ArrowLeftIcon, ArrowRight as ArrowRightIcon, ArrowUpDown as ArrowUpDownIcon, ArrowUp as ArrowUpIcon, Ban as BanIcon, Calendar as CalendarIcon, CheckCircle2 as CheckCircleIcon, Check as CheckIcon, ChevronDown as ChevronDownIcon, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon, ChevronUp as ChevronUpIcon, ClipboardCheck as ClipboardCheckIcon, Copy as CopyIcon, Download as DownloadIcon, ExternalLink as ExternalLinkIcon, Eye as EyeIcon, File as FileIcon, FileText as FileTextIcon, LucideIcon as IconComponent, LucideProps as IconProps, Info as InfoIcon, Layers as LayersIcon, LayoutDashboard as LayoutDashboardIcon, LoaderCircle as LoaderIcon, LogOut as LogOutIcon, MapPin as MapPinIcon, Menu as MenuIcon, MoreHorizontal as MoreHorizontalIcon, PanelLeftClose as PanelLeftCloseIcon, PanelLeft as PanelLeftIcon, Pencil as PencilIcon, Plus as PlusIcon, Search as SearchIcon, Settings as SettingsIcon, Trash2 as TrashIcon, Upload as UploadIcon, Users as UsersIcon, Wallet as WalletIcon, TriangleAlert as WarningIcon, X as XIcon } from 'lucide-react';
@@ -468,6 +468,101 @@ interface AppLauncherProps {
  * the list and passes it in.
  */
 declare function AppLauncher({ sections, moreHref, moreLabel, icons, logos, notice, label, currentLabel, unavailableLabel, newTabLabel, emptyTitle, emptyDescription, className, }: AppLauncherProps): ReactElement;
+
+interface AppSidebarProps {
+    /** Drawn with `ProductMark`; also the phone Sheet's title. */
+    productName: string;
+    /** The letter in the mark. Defaults to the first letter of `productName`. */
+    productInitial?: string;
+    /**
+     * Makes the brand row a link: your router's link, passed EMPTY, e.g.
+     * `<Link href="/" />`. Without it the brand is not focusable.
+     */
+    brandLink?: ReactElement;
+    /** The icon rail. Controlled only: the sidebar never stores it. */
+    collapsed: boolean;
+    onCollapsedChange: (collapsed: boolean) => void;
+    /** The phone Sheet. Controlled only; open it with `AppSidebarTrigger`. */
+    mobileOpen: boolean;
+    onMobileOpenChange: (open: boolean) => void;
+    /** Shows placeholder rows instead of the groups. */
+    loading?: boolean;
+    /** Under the brand when expanded, and under the Sheet's title. Hidden in the rail. */
+    belowBrand?: ReactNode;
+    /** Only in the phone Sheet, after `belowBrand`. */
+    sheetOnly?: ReactNode;
+    /** `AppSidebarGroup` elements. */
+    children?: ReactNode;
+    /** On the desktop aside, merged last, so `top-*` and `h-*` can offset it. */
+    className?: string;
+    /** On the phone Sheet's panel, merged last. */
+    sheetClassName?: string;
+    navLabel?: string;
+    loadingLabel?: string;
+    collapseLabel?: string;
+    expandLabel?: string;
+}
+/**
+ * The Carbon app sidebar: a fixed left column at `md` and up that collapses to
+ * an icon rail, and a left Sheet below `md` with the same items. The app owns
+ * the links, which item is active, and both open states; the sidebar reads no
+ * URL and stores nothing.
+ */
+declare const AppSidebar: react.ForwardRefExoticComponent<AppSidebarProps & react.RefAttributes<HTMLElement>>;
+
+/** Any icon component; every lucide icon (and every `*Icon` export here) fits. */
+type AppSidebarIcon = ComponentType<{
+    size?: number | string;
+    className?: string;
+    "aria-hidden"?: boolean | "true" | "false";
+}>;
+interface AppSidebarGroupProps {
+    /** Shown above the items. `""`, `null` or none draws no heading and no divider. */
+    heading?: string | null;
+    /**
+     * `AppSidebarItem` elements, directly or as an array. A group with none
+     * draws nothing. A component of your own that returns `null` still counts as
+     * an item, so filter the list before you pass it.
+     */
+    children?: ReactNode;
+    className?: string;
+}
+declare function AppSidebarGroup({ heading, children, className, }: AppSidebarGroupProps): ReactElement | null;
+interface AppSidebarItemProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children"> {
+    /** The visible text; in the icon rail, the screen-reader text and the tooltip. */
+    label: string;
+    icon: AppSidebarIcon;
+    /** The current page. The app decides; the sidebar never reads the URL. */
+    active?: boolean;
+    /**
+     * Styles your router's link instead of rendering an `<a>`. Pass it EMPTY,
+     * `<AppSidebarItem asChild label="People" icon={UsersIcon}><Link href="/people" /></AppSidebarItem>`:
+     * the icon and label are put inside it. Its `href`, `onClick` and `data-*`
+     * are kept. Put class overrides on the item, not on the link.
+     */
+    asChild?: boolean;
+    children?: ReactNode;
+}
+/**
+ * One nav link. Inside `AppSidebar` it follows the sidebar: icon-only with a
+ * tooltip in the rail, a 40px row in the phone Sheet, and picking it closes
+ * the Sheet after your own `onClick` runs.
+ */
+declare const AppSidebarItem: react.ForwardRefExoticComponent<AppSidebarItemProps & react.RefAttributes<HTMLAnchorElement>>;
+interface AppSidebarTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
+    /** Called with `true`. Pass the same handler as `AppSidebar`'s. */
+    onMobileOpenChange: (open: boolean) => void;
+    /** The button's accessible name. */
+    label?: string;
+    /** Pass `AppSidebar`'s `mobileOpen` to announce whether the Sheet is open (`aria-expanded`). */
+    mobileOpen?: boolean;
+}
+/**
+ * The menu button for an app's header that opens the phone Sheet. Hidden at
+ * `md` and up, where the sidebar is always on screen. Focus comes back here
+ * when the Sheet closes.
+ */
+declare const AppSidebarTrigger: react.ForwardRefExoticComponent<AppSidebarTriggerProps & react.RefAttributes<HTMLButtonElement>>;
 
 interface ConfirmOptions {
     title: ReactNode;
@@ -1084,6 +1179,8 @@ declare const SheetTrigger: react.ForwardRefExoticComponent<DialogPrimitive.Dial
 declare const SheetClose: react.ForwardRefExoticComponent<DialogPrimitive.DialogCloseProps & react.RefAttributes<HTMLButtonElement>>;
 interface SheetContentProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
     side?: "left" | "right";
+    /** Classes for the dimmed overlay behind the panel. */
+    overlayClassName?: string;
 }
 declare const SheetContent: react.ForwardRefExoticComponent<SheetContentProps & react.RefAttributes<HTMLDivElement>>;
 declare function SheetHeader({ className, ...props }: React.HTMLAttributes<HTMLDivElement>): ReactElement;
@@ -2891,5 +2988,5 @@ interface SignOutPageProps {
 /** Shared authentication presentation; never ends a session on render or mount. */
 declare function SignOutPage({ appName, onSignOut, onSignIn, onCancel, status, error, copy, supportHref, showThemeToggle, children, className, }: SignOutPageProps): react.JSX.Element;
 
-export { AccountCombobox, AddressAutocomplete$1 as AddressAutocomplete, AddressAutocomplete as AddressCombobox, Alert, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, AppLauncher, Badge, BarChart, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, CHART_GRID_COLOR, CHART_LABEL_STYLE, CHART_NEUTRAL_COLOR, CHART_SERIES_LIMIT, CHART_TICK_CATEGORY, CHART_TICK_VALUE, Card, CardHeader, CategoryChip, ChartCard, ChartDataTable, ChartEmpty, ChartLegend, ChartSkeleton, ChartSliceTooltipContent, ChartTooltipContent, Checkbox, CheckboxGroup, CommandGroup, CommandItem, CommandPalette, ConfirmProvider, DataTable, DateRangePicker, DayRangePicker, DefinitionItem, DefinitionList, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DonutChart, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, EMPTY_POSTAL_ADDRESS, EmptyState, EventCalendar, FileInput, FileViewer, FileViewerPanel, FilterBar, FormField, HoverCard, HoverCardContent, HoverCardTrigger, Input, Label, LineChart, Money, MoneyInput, Monogram, MonthCalendar, MultiSelect, MultiStatusFilter, PageHeader, Pagination, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductMark, Progress, RadioGroup, RadioGroupItem, RichTextEditor, RichTextFormatting, RichTextView, ScrollArea, SearchSelect, SegmentedControl, Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, SignInPage, SignOutPage, Skeleton, Spinner, StatCard, StatusBadge, StatusIndicator, StructuredAddressInput, Swatch, Switch, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TextLink, Textarea, Theme, ThemeProvider, ThemeToggle, TimesheetTable, ToastProvider, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, VideoViewer, WEEKDAY_LABELS, addDays, alertVariants, badgeVariants, buttonVariants, capSeries, cardVariants, compareMonths, createDefaultApi, createSegmentTracker, dateKey, daysInMonth, formatCalendarDate, formatChartValue, formatDateKey, isPostalAddressDraftComplete, isWeekend, monthLabel, monthOfKey, monthWeeks, nextDayRange, parseDateKey, parseGooglePlaceAddress, postalAddressFromDraft, postalAddressToDraft, resolveSeriesColors, seriesColor, shiftMonth, startOfWeek, toast, todayIn, useConfirm, useTheme, useToast, weekdayOf };
-export type { AccountOption, AddressComboboxProps, AddressComboboxStatus, AddressSuggestion, AddressSuggestionProvider, AppLauncherApp, AppLauncherLogos, AppLauncherProps, AppLauncherSection, BarChartProps, BreadcrumbLinkProps, CalendarDate, CardHeaderProps, CategoryChipProps, CategoryChipSegment, ChartCardProps, ChartDataTableProps, ChartDatum, ChartLegendItem, ChartLegendProps, ChartSeries, ChartStateProps, ChartTooltipContentProps, ChartTooltipContext, ChartTooltipEntry, ChartTooltipRenderer, ChartValueFormatter, CheckboxGroupOption, CheckboxGroupProps, ColumnDef, CommandFilter, ConfirmOptions, DataTableColumnMeta, DataTableFeatures, DayRange, DayRangePickerProps, DonutChartDatum, DonutChartProps, DonutTooltipContext, EventCalendarProps, ExpectedHoursResponse, FileInputProps, FileViewerFallback, FileViewerFallbackContent, FileViewerFallbackReason, FileViewerFallbackRequest, FileViewerPanelProps, FileViewerProps, HoverCardProps, LineChartProps, MonthCalendarProps, MonthYearRange, MultiSelectOption, PageHeaderBack, PostalAddress, PostalAddressDraft, ProgressTone, RadioGroupOption, RadioGroupProps, RichTextEditorHandle, RichTextEditorProps, RichTextInsertAction, RichTextLinkPanelOptions, RichTextLinkTarget, RichTextViewProps, SaveResponse, SearchSelectOption, SegmentTracker, SegmentTrackerOptions, SegmentedControlOption, SignInPageCopy, SignInPageProps, SignOutPageCopy, SignOutPageProps, StatusIndicatorProps, StatusOption, SwatchProps, ThemeProviderProps, TimeEntryResponse, TimesheetApi, TimesheetContract, TimesheetEntry, TimesheetGridData, TimesheetHoliday, TimesheetNotice, TimesheetTableProps, TimesheetTimeOff, TimesheetViewMode, VideoSegment, VideoViewerProps, YearMonth };
+export { AccountCombobox, AddressAutocomplete$1 as AddressAutocomplete, AddressAutocomplete as AddressCombobox, Alert, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, AppLauncher, AppSidebar, AppSidebarGroup, AppSidebarItem, AppSidebarTrigger, Badge, BarChart, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, CHART_GRID_COLOR, CHART_LABEL_STYLE, CHART_NEUTRAL_COLOR, CHART_SERIES_LIMIT, CHART_TICK_CATEGORY, CHART_TICK_VALUE, Card, CardHeader, CategoryChip, ChartCard, ChartDataTable, ChartEmpty, ChartLegend, ChartSkeleton, ChartSliceTooltipContent, ChartTooltipContent, Checkbox, CheckboxGroup, CommandGroup, CommandItem, CommandPalette, ConfirmProvider, DataTable, DateRangePicker, DayRangePicker, DefinitionItem, DefinitionList, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DonutChart, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, EMPTY_POSTAL_ADDRESS, EmptyState, EventCalendar, FileInput, FileViewer, FileViewerPanel, FilterBar, FormField, HoverCard, HoverCardContent, HoverCardTrigger, Input, Label, LineChart, Money, MoneyInput, Monogram, MonthCalendar, MultiSelect, MultiStatusFilter, PageHeader, Pagination, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductMark, Progress, RadioGroup, RadioGroupItem, RichTextEditor, RichTextFormatting, RichTextView, ScrollArea, SearchSelect, SegmentedControl, Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, SignInPage, SignOutPage, Skeleton, Spinner, StatCard, StatusBadge, StatusIndicator, StructuredAddressInput, Swatch, Switch, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TextLink, Textarea, Theme, ThemeProvider, ThemeToggle, TimesheetTable, ToastProvider, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, VideoViewer, WEEKDAY_LABELS, addDays, alertVariants, badgeVariants, buttonVariants, capSeries, cardVariants, compareMonths, createDefaultApi, createSegmentTracker, dateKey, daysInMonth, formatCalendarDate, formatChartValue, formatDateKey, isPostalAddressDraftComplete, isWeekend, monthLabel, monthOfKey, monthWeeks, nextDayRange, parseDateKey, parseGooglePlaceAddress, postalAddressFromDraft, postalAddressToDraft, resolveSeriesColors, seriesColor, shiftMonth, startOfWeek, toast, todayIn, useConfirm, useTheme, useToast, weekdayOf };
+export type { AccountOption, AddressComboboxProps, AddressComboboxStatus, AddressSuggestion, AddressSuggestionProvider, AppLauncherApp, AppLauncherLogos, AppLauncherProps, AppLauncherSection, AppSidebarGroupProps, AppSidebarIcon, AppSidebarItemProps, AppSidebarProps, AppSidebarTriggerProps, BarChartProps, BreadcrumbLinkProps, CalendarDate, CardHeaderProps, CategoryChipProps, CategoryChipSegment, ChartCardProps, ChartDataTableProps, ChartDatum, ChartLegendItem, ChartLegendProps, ChartSeries, ChartStateProps, ChartTooltipContentProps, ChartTooltipContext, ChartTooltipEntry, ChartTooltipRenderer, ChartValueFormatter, CheckboxGroupOption, CheckboxGroupProps, ColumnDef, CommandFilter, ConfirmOptions, DataTableColumnMeta, DataTableFeatures, DayRange, DayRangePickerProps, DonutChartDatum, DonutChartProps, DonutTooltipContext, EventCalendarProps, ExpectedHoursResponse, FileInputProps, FileViewerFallback, FileViewerFallbackContent, FileViewerFallbackReason, FileViewerFallbackRequest, FileViewerPanelProps, FileViewerProps, HoverCardProps, LineChartProps, MonthCalendarProps, MonthYearRange, MultiSelectOption, PageHeaderBack, PostalAddress, PostalAddressDraft, ProgressTone, RadioGroupOption, RadioGroupProps, RichTextEditorHandle, RichTextEditorProps, RichTextInsertAction, RichTextLinkPanelOptions, RichTextLinkTarget, RichTextViewProps, SaveResponse, SearchSelectOption, SegmentTracker, SegmentTrackerOptions, SegmentedControlOption, SignInPageCopy, SignInPageProps, SignOutPageCopy, SignOutPageProps, StatusIndicatorProps, StatusOption, SwatchProps, ThemeProviderProps, TimeEntryResponse, TimesheetApi, TimesheetContract, TimesheetEntry, TimesheetGridData, TimesheetHoliday, TimesheetNotice, TimesheetTableProps, TimesheetTimeOff, TimesheetViewMode, VideoSegment, VideoViewerProps, YearMonth };

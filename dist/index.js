@@ -2,15 +2,16 @@
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import * as React2 from 'react';
-import { forwardRef, createContext, useRef, useImperativeHandle, useState, useSyncExternalStore, useEffect, useMemo, useContext, useLayoutEffect, useCallback, Children, useId, Fragment as Fragment$1, isValidElement, cloneElement } from 'react';
+import { forwardRef, createContext, useRef, useSyncExternalStore, useCallback, useState, useMemo, useContext, useImperativeHandle, useEffect, useLayoutEffect, Children, useId, Fragment as Fragment$1, isValidElement, cloneElement } from 'react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { Slot, Slottable } from '@radix-ui/react-slot';
 import { cva } from 'class-variance-authority';
 import * as DialogPrimitive2 from '@radix-ui/react-dialog';
-import { X, ChevronRight, Check, File, ChevronDown, ExternalLink, TriangleAlert, Info, CheckCircle2, AlertCircle, ChevronLeft, Plus, Grip, ArrowLeft, Search, Sun, Moon, ArrowRight, LockKeyhole, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
+import { X, ChevronRight, PanelLeft, PanelLeftClose, Menu, Check, File, ChevronDown, ExternalLink, TriangleAlert, Info, CheckCircle2, AlertCircle, ChevronLeft, Plus, Grip, ArrowLeft, Search, Sun, Moon, ArrowRight, LockKeyhole, ArrowUp, ArrowDown, ArrowUpDown } from 'lucide-react';
 export { AlertCircle as AlertCircleIcon, Grip as AppsIcon, ArrowDown as ArrowDownIcon, ArrowLeft as ArrowLeftIcon, ArrowRight as ArrowRightIcon, ArrowUpDown as ArrowUpDownIcon, ArrowUp as ArrowUpIcon, Ban as BanIcon, Calendar as CalendarIcon, CheckCircle2 as CheckCircleIcon, Check as CheckIcon, ChevronDown as ChevronDownIcon, ChevronLeft as ChevronLeftIcon, ChevronRight as ChevronRightIcon, ChevronUp as ChevronUpIcon, ClipboardCheck as ClipboardCheckIcon, Copy as CopyIcon, Download as DownloadIcon, ExternalLink as ExternalLinkIcon, Eye as EyeIcon, File as FileIcon, FileText as FileTextIcon, Info as InfoIcon, Layers as LayersIcon, LayoutDashboard as LayoutDashboardIcon, LoaderCircle as LoaderIcon, LogOut as LogOutIcon, MapPin as MapPinIcon, Menu as MenuIcon, MoreHorizontal as MoreHorizontalIcon, PanelLeftClose as PanelLeftCloseIcon, PanelLeft as PanelLeftIcon, Pencil as PencilIcon, Plus as PlusIcon, Search as SearchIcon, Settings as SettingsIcon, Trash2 as TrashIcon, Upload as UploadIcon, Users as UsersIcon, Wallet as WalletIcon, TriangleAlert as WarningIcon, X as XIcon } from 'lucide-react';
 import * as PopoverPrimitive from '@radix-ui/react-popover';
 import * as SeparatorPrimitive from '@radix-ui/react-separator';
+import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as AlertDialogPrimitive from '@radix-ui/react-alert-dialog';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
@@ -19,7 +20,6 @@ import * as SelectPrimitive from '@radix-ui/react-select';
 import * as DropdownMenuPrimitive from '@radix-ui/react-dropdown-menu';
 import * as ProgressPrimitive from '@radix-ui/react-progress';
 import * as TabsPrimitive from '@radix-ui/react-tabs';
-import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as HoverCardPrimitive from '@radix-ui/react-hover-card';
 import * as ScrollAreaPrimitive from '@radix-ui/react-scroll-area';
 import { stockFeatures, tableFeatures, aggregationFns, filterFns, sortFns, metaHelper, createPaginatedRowModel, createFilteredRowModel, createSortedRowModel, useTable, flexRender } from '@tanstack/react-table';
@@ -1798,6 +1798,431 @@ function AppItem({
     /* @__PURE__ */ jsx(NewTabHint, { label: newTabLabel, icon: false })
   ] });
 }
+function ProductMark({
+  name,
+  initial,
+  compact = false,
+  className
+}) {
+  return /* @__PURE__ */ jsxs("span", { className: cn("inline-flex items-center gap-2", className), children: [
+    /* @__PURE__ */ jsx(
+      "span",
+      {
+        "aria-hidden": "true",
+        className: "flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent text-sm font-bold text-accent-foreground",
+        children: (initial ?? name.charAt(0)).toUpperCase()
+      }
+    ),
+    /* @__PURE__ */ jsx(
+      "span",
+      {
+        className: compact ? "sr-only" : "font-[family-name:var(--font-display)] text-lg tracking-tight text-text-primary",
+        children: name
+      }
+    )
+  ] });
+}
+var Sheet = DialogPrimitive2.Root;
+var SheetTrigger = DialogPrimitive2.Trigger;
+var SheetClose = DialogPrimitive2.Close;
+var SheetPortal = DialogPrimitive2.Portal;
+var SheetOverlay = forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+  DialogPrimitive2.Overlay,
+  {
+    ref,
+    className: cn(overlayClass, className),
+    ...props
+  }
+));
+SheetOverlay.displayName = "SheetOverlay";
+var SheetContent = forwardRef(
+  ({ className, overlayClassName, children, side = "right", ...props }, ref) => /* @__PURE__ */ jsxs(SheetPortal, { children: [
+    /* @__PURE__ */ jsx(SheetOverlay, { className: overlayClassName }),
+    /* @__PURE__ */ jsxs(
+      DialogPrimitive2.Content,
+      {
+        ref,
+        className: cn(
+          "fixed z-50 flex h-full flex-col border-border bg-surface-raised shadow-lg transition duration-300 ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out motion-reduce:animate-none motion-reduce:transition-none",
+          side === "right" && "inset-y-0 right-0 w-full max-w-lg border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
+          side === "left" && "inset-y-0 left-0 w-full max-w-lg border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
+          className
+        ),
+        ...props,
+        children: [
+          children,
+          /* @__PURE__ */ jsx(CloseButton, {})
+        ]
+      }
+    )
+  ] })
+);
+SheetContent.displayName = "SheetContent";
+function SheetHeader({ className, ...props }) {
+  return /* @__PURE__ */ jsx("div", { className: cn("border-b border-border px-6 py-4", className), ...props });
+}
+var SheetTitle = forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+  DialogPrimitive2.Title,
+  {
+    ref,
+    className: cn("text-lg font-semibold text-text-primary", className),
+    ...props
+  }
+));
+SheetTitle.displayName = "SheetTitle";
+function SheetBody({ className, ...props }) {
+  return /* @__PURE__ */ jsx("div", { className: cn("flex-1 overflow-y-auto px-6 py-4", className), ...props });
+}
+function SheetFooter({ className, ...props }) {
+  return /* @__PURE__ */ jsx("div", { className: cn("flex justify-end gap-2 border-t border-border px-6 py-4", className), ...props });
+}
+function Skeleton({ className, ...props }) {
+  return /* @__PURE__ */ jsx(
+    "div",
+    {
+      className: cn("animate-pulse rounded-md bg-surface-overlay", className),
+      ...props
+    }
+  );
+}
+var TooltipProvider = TooltipPrimitive.Provider;
+var Tooltip = TooltipPrimitive.Root;
+var TooltipTrigger = TooltipPrimitive.Trigger;
+var TooltipContent = forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(TooltipPrimitive.Portal, { children: /* @__PURE__ */ jsx(
+  TooltipPrimitive.Content,
+  {
+    ref,
+    sideOffset,
+    className: cn(
+      "z-50 overflow-hidden rounded-md bg-surface-overlay px-2.5 py-1 text-xs text-text-secondary shadow-md animate-in fade-in-0 zoom-in-95",
+      className
+    ),
+    ...props
+  }
+) }));
+TooltipContent.displayName = "TooltipContent";
+var MD_QUERY = "(min-width: 48rem)";
+function isNewTabClick(event) {
+  return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0;
+}
+var SKELETON_ROWS = 6;
+var AppSidebarContext = createContext({
+  place: "none",
+  collapsed: false
+});
+function useAppSidebarContext() {
+  return useContext(AppSidebarContext);
+}
+function appSidebarItemClass(active, { place, collapsed }) {
+  return cn(
+    "flex min-w-0 items-center gap-2 rounded-md py-1.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50",
+    collapsed ? "justify-center px-0" : "px-2.5",
+    place === "sheet" && "min-h-10",
+    active ? "bg-accent-muted text-accent-text" : "text-text-secondary hover:bg-surface-overlay hover:text-text-primary"
+  );
+}
+var appSidebarHeadingClass = "mb-1 truncate px-2 text-[10px] font-medium uppercase tracking-widest text-text-secondary";
+var mdQuery = null;
+var mdSource = null;
+function md() {
+  if (typeof window.matchMedia !== "function") return null;
+  if (mdSource !== window.matchMedia) {
+    mdSource = window.matchMedia;
+    mdQuery = window.matchMedia(MD_QUERY);
+  }
+  return mdQuery;
+}
+function subscribeToMd(onChange) {
+  const query = md();
+  if (!query) return () => {
+  };
+  if (typeof query.addEventListener === "function") {
+    query.addEventListener("change", onChange);
+    return () => query.removeEventListener("change", onChange);
+  }
+  query.addListener(onChange);
+  return () => query.removeListener(onChange);
+}
+function readMd() {
+  return md()?.matches ?? false;
+}
+var useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+var focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/50";
+function BrandRow({
+  name,
+  initial,
+  link,
+  compact
+}) {
+  const className = cn(
+    "flex h-[var(--header-height)] shrink-0 items-center overflow-hidden whitespace-nowrap border-b border-border-subtle px-4",
+    compact && "justify-center px-0"
+  );
+  const mark = /* @__PURE__ */ jsx(ProductMark, { name, initial, compact });
+  if (!link) return /* @__PURE__ */ jsx("div", { className, children: mark });
+  return /* @__PURE__ */ jsxs(Slot, { className: cn(className, focusRing), children: [
+    mark,
+    /* @__PURE__ */ jsx(Slottable, { children: link })
+  ] });
+}
+function NavBody({
+  label,
+  loading,
+  loadingLabel,
+  inSheet,
+  children
+}) {
+  return /* @__PURE__ */ jsx(
+    "nav",
+    {
+      "aria-label": label,
+      "aria-busy": loading || void 0,
+      className: "min-h-0 flex-1 overflow-y-auto px-2 py-3",
+      children: loading ? /* @__PURE__ */ jsxs("div", { role: "status", "aria-label": loadingLabel, className: "space-y-2", children: [
+        /* @__PURE__ */ jsx("span", { className: "sr-only", children: loadingLabel }),
+        Array.from({ length: SKELETON_ROWS }, (_, i) => /* @__PURE__ */ jsx(Skeleton, { "aria-hidden": "true", className: cn("w-full", inSheet ? "h-10" : "h-7") }, i))
+      ] }) : children
+    }
+  );
+}
+var AppSidebar = forwardRef(
+  ({
+    productName,
+    productInitial,
+    brandLink,
+    collapsed,
+    onCollapsedChange,
+    mobileOpen,
+    onMobileOpenChange,
+    loading = false,
+    belowBrand,
+    sheetOnly,
+    children,
+    className,
+    sheetClassName,
+    navLabel = "Primary navigation",
+    loadingLabel = "Loading navigation",
+    collapseLabel = "Collapse sidebar",
+    expandLabel = "Expand sidebar"
+  }, ref) => {
+    const onMobileOpenChangeRef = useRef(onMobileOpenChange);
+    useIsomorphicLayoutEffect(() => {
+      onMobileOpenChangeRef.current = onMobileOpenChange;
+    });
+    const desktop = useSyncExternalStore(subscribeToMd, readMd, () => false);
+    useIsomorphicLayoutEffect(() => {
+      if (mobileOpen && desktop) onMobileOpenChangeRef.current(false);
+    }, [mobileOpen, desktop]);
+    const returnFocusRef = useRef(null);
+    const returnFocus = (event) => {
+      event.preventDefault();
+      const saved = returnFocusRef.current;
+      returnFocusRef.current = null;
+      const tryFocus = (el) => {
+        if (!el || el === document.body || !el.isConnected) return false;
+        el.focus();
+        return document.activeElement === el;
+      };
+      if (tryFocus(saved)) return;
+      for (const trigger of document.querySelectorAll("[data-app-sidebar-trigger]")) {
+        if (tryFocus(trigger)) return;
+      }
+      for (const el of asideRef.current?.querySelectorAll("a[href], button:not([disabled])") ?? []) {
+        if (tryFocus(el)) return;
+      }
+    };
+    const closeSheet = useCallback(() => onMobileOpenChangeRef.current(false), []);
+    const [sheetMounted, setSheetMounted] = useState(false);
+    const sheetContentRef = useCallback((node) => setSheetMounted(node !== null), []);
+    const sheetOpen = mobileOpen && !desktop;
+    const sheetHolds = sheetOpen || sheetMounted;
+    const slotRef = useRef(null);
+    const toggleRef = useRef(null);
+    useIsomorphicLayoutEffect(() => {
+      if (collapsed && slotRef.current?.contains(document.activeElement)) toggleRef.current?.focus();
+    }, [collapsed]);
+    const asideContext = useMemo(() => ({ place: "aside", collapsed }), [collapsed]);
+    const sheetContext = useMemo(
+      () => ({ place: "sheet", collapsed: false, onNavigate: closeSheet }),
+      [closeSheet]
+    );
+    const asideRef = useRef(null);
+    const setAsideRef = useCallback(
+      (node) => {
+        asideRef.current = node;
+        if (typeof ref === "function") {
+          const cleanup = ref(node);
+          if (typeof cleanup === "function") {
+            return () => {
+              asideRef.current = null;
+              cleanup();
+            };
+          }
+        } else if (ref) {
+          ref.current = node;
+        }
+        return void 0;
+      },
+      [ref]
+    );
+    return /* @__PURE__ */ jsxs(Fragment, { children: [
+      /* @__PURE__ */ jsx(
+        "aside",
+        {
+          ref: setAsideRef,
+          className: cn(
+            "fixed left-0 top-0 z-30 hidden h-dvh flex-col overflow-hidden border-r border-border-subtle bg-surface transition-[width] duration-200 ease-in-out motion-reduce:transition-none md:flex",
+            collapsed ? "w-[var(--sidebar-collapsed-width)]" : "w-[var(--sidebar-width)]",
+            className
+          ),
+          children: /* @__PURE__ */ jsxs(TooltipProvider, { delayDuration: 400, children: [
+            /* @__PURE__ */ jsx(
+              BrandRow,
+              {
+                name: productName,
+                initial: productInitial,
+                link: sheetHolds ? void 0 : brandLink,
+                compact: collapsed
+              }
+            ),
+            belowBrand && !sheetHolds ? /* @__PURE__ */ jsx("div", { ref: slotRef, className: cn("shrink-0 border-b border-border-subtle px-3 py-2", collapsed && "hidden"), children: belowBrand }) : null,
+            /* @__PURE__ */ jsx(AppSidebarContext.Provider, { value: asideContext, children: /* @__PURE__ */ jsx(NavBody, { label: navLabel, loading, loadingLabel, inSheet: false, children: sheetHolds ? null : children }) }),
+            /* @__PURE__ */ jsx(
+              Button,
+              {
+                ref: toggleRef,
+                type: "button",
+                variant: "ghost",
+                "aria-label": collapsed ? expandLabel : collapseLabel,
+                onClick: () => onCollapsedChange(!collapsed),
+                className: "h-10 w-full shrink-0 rounded-none border-t border-border-subtle text-text-muted hover:text-text-primary focus-visible:ring-inset",
+                children: collapsed ? /* @__PURE__ */ jsx(PanelLeft, { size: 16, "aria-hidden": "true" }) : /* @__PURE__ */ jsx(PanelLeftClose, { size: 16, "aria-hidden": "true" })
+              }
+            )
+          ] })
+        }
+      ),
+      /* @__PURE__ */ jsx(Sheet, { open: sheetOpen, onOpenChange: onMobileOpenChange, children: /* @__PURE__ */ jsxs(
+        SheetContent,
+        {
+          ref: sheetContentRef,
+          side: "left",
+          "aria-describedby": void 0,
+          className: cn("w-72 max-w-[85vw] md:hidden", sheetClassName),
+          overlayClassName: "md:hidden",
+          onOpenAutoFocus: () => {
+            returnFocusRef.current = document.activeElement;
+          },
+          onCloseAutoFocus: returnFocus,
+          children: [
+            /* @__PURE__ */ jsx(SheetHeader, { className: "pl-4 pr-12", children: /* @__PURE__ */ jsx(SheetTitle, { className: "font-normal", children: brandLink ? (
+              // The same home link as the desktop brand; picking it closes the Sheet.
+              /* @__PURE__ */ jsxs(
+                Slot,
+                {
+                  className: cn("inline-flex rounded-md", focusRing),
+                  onClick: (event) => {
+                    const blank = event.currentTarget.target === "_blank";
+                    if (!event.defaultPrevented && !isNewTabClick(event) && !blank) closeSheet();
+                  },
+                  children: [
+                    /* @__PURE__ */ jsx(ProductMark, { name: productName, initial: productInitial }),
+                    /* @__PURE__ */ jsx(Slottable, { children: brandLink })
+                  ]
+                }
+              )
+            ) : /* @__PURE__ */ jsx(ProductMark, { name: productName, initial: productInitial }) }) }),
+            belowBrand ? /* @__PURE__ */ jsx("div", { className: "border-b border-border px-3 py-2", children: belowBrand }) : null,
+            sheetOnly ? /* @__PURE__ */ jsx("div", { className: "border-b border-border px-3 py-2", children: sheetOnly }) : null,
+            /* @__PURE__ */ jsx(AppSidebarContext.Provider, { value: sheetContext, children: /* @__PURE__ */ jsx(NavBody, { label: navLabel, loading, loadingLabel, inSheet: true, children }) })
+          ]
+        }
+      ) })
+    ] });
+  }
+);
+AppSidebar.displayName = "AppSidebar";
+function hasItems(children) {
+  return Children.toArray(children).some((child) => {
+    if (typeof child !== "object" || child === null) return false;
+    return isValidElement(child) && child.type === Fragment$1 ? hasItems(child.props.children) : true;
+  });
+}
+var InGroup = createContext(false);
+function AppSidebarGroup({
+  heading,
+  children,
+  className
+}) {
+  const { collapsed } = useAppSidebarContext();
+  const headingId = useId();
+  if (!hasItems(children)) return null;
+  return /* @__PURE__ */ jsxs("div", { className: cn("mb-4 last:mb-0", className), children: [
+    heading ? /* @__PURE__ */ jsxs(Fragment, { children: [
+      /* @__PURE__ */ jsx("p", { id: headingId, className: collapsed ? "sr-only" : appSidebarHeadingClass, children: heading }),
+      collapsed && /* @__PURE__ */ jsx("div", { "aria-hidden": "true", className: "mx-auto mb-1 h-px w-6 bg-border" })
+    ] }) : null,
+    /* @__PURE__ */ jsx("ul", { "aria-labelledby": heading ? headingId : void 0, className: "space-y-0.5", children: /* @__PURE__ */ jsx(InGroup.Provider, { value: true, children }) })
+  ] });
+}
+var AppSidebarItem = forwardRef(
+  ({ label, icon: Icon2, active = false, asChild = false, className, onClick, children, ...props }, ref) => {
+    const { place, collapsed, onNavigate } = useAppSidebarContext();
+    const inGroup = useContext(InGroup);
+    const [tooltipOpen, setTooltipOpen] = useState(false);
+    if (!collapsed && tooltipOpen) setTooltipOpen(false);
+    const Comp = asChild ? Slot : "a";
+    const link = /* @__PURE__ */ jsxs(
+      Comp,
+      {
+        ref,
+        ...props,
+        "aria-current": active ? "page" : props["aria-current"],
+        className: cn(appSidebarItemClass(active, { place, collapsed }), className),
+        onClick: (event) => {
+          onClick?.(event);
+          const blank = event.currentTarget.target === "_blank";
+          if (!event.defaultPrevented && !isNewTabClick(event) && !blank) onNavigate?.();
+        },
+        children: [
+          /* @__PURE__ */ jsx(Icon2, { size: 16, "aria-hidden": "true", className: cn("shrink-0", active && "text-accent-text") }),
+          /* @__PURE__ */ jsx("span", { className: collapsed ? "sr-only" : "min-w-0 truncate", children: label }),
+          /* @__PURE__ */ jsx(Slottable, { children: asChild || !collapsed ? children : null })
+        ]
+      }
+    );
+    if (place !== "aside") return inGroup ? /* @__PURE__ */ jsx("li", { children: link }) : link;
+    const wrapped = /* @__PURE__ */ jsxs(Tooltip, { open: collapsed && tooltipOpen, onOpenChange: (open) => setTooltipOpen(collapsed && open), children: [
+      /* @__PURE__ */ jsx(TooltipTrigger, { asChild: true, children: link }),
+      collapsed && /* @__PURE__ */ jsx(TooltipContent, { side: "right", align: "center", sideOffset: 12, children: label })
+    ] });
+    return inGroup ? /* @__PURE__ */ jsx("li", { children: wrapped }) : wrapped;
+  }
+);
+AppSidebarItem.displayName = "AppSidebarItem";
+var AppSidebarTrigger = forwardRef(
+  ({ onMobileOpenChange, label = "Open navigation", mobileOpen, className, onClick, ...props }, ref) => /* @__PURE__ */ jsx(
+    Button,
+    {
+      ref,
+      ...props,
+      type: "button",
+      variant: "ghost",
+      size: "icon",
+      "aria-haspopup": "dialog",
+      "aria-expanded": mobileOpen ?? props["aria-expanded"],
+      "aria-label": label,
+      "data-app-sidebar-trigger": "",
+      className: cn("h-10 w-10 md:hidden", className),
+      onClick: (event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) onMobileOpenChange(true);
+      },
+      children: /* @__PURE__ */ jsx(Menu, { size: 18, "aria-hidden": "true" })
+    }
+  )
+);
+AppSidebarTrigger.displayName = "AppSidebarTrigger";
 var Dialog = DialogPrimitive2.Root;
 var DialogTrigger = DialogPrimitive2.Trigger;
 var DialogClose = DialogPrimitive2.Close;
@@ -3327,7 +3752,7 @@ function createSegmentTracker(options = {}) {
     }
   };
 }
-var useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+var useIsomorphicLayoutEffect2 = typeof window === "undefined" ? useEffect : useLayoutEffect;
 var SIGNING_PARAM = /^(x-amz-.*|signature|expires|awsaccesskeyid|key-pair-id|policy)$/i;
 function videoIdentity(src) {
   try {
@@ -3398,7 +3823,7 @@ var VideoViewer = forwardRef(
         position.current = startAt;
       }
     };
-    useIsomorphicLayoutEffect(() => {
+    useIsomorphicLayoutEffect2(() => {
       if (previousSrc.current === src) return;
       previousSrc.current = src;
       const sameVideo = previousIdentity.current === identity;
@@ -3416,7 +3841,7 @@ var VideoViewer = forwardRef(
         resume.current = { time: position.current, playing: wasPlaying.current };
       }
     }, [src]);
-    useIsomorphicLayoutEffect(() => {
+    useIsomorphicLayoutEffect2(() => {
       callbacks.current = { onSegment, onError };
     });
     useEffect(() => {
@@ -3568,69 +3993,6 @@ var DropdownMenuLabel = forwardRef(({ className, ...props }, ref) => /* @__PURE_
   }
 ));
 DropdownMenuLabel.displayName = "DropdownMenuLabel";
-var Sheet = DialogPrimitive2.Root;
-var SheetTrigger = DialogPrimitive2.Trigger;
-var SheetClose = DialogPrimitive2.Close;
-var SheetPortal = DialogPrimitive2.Portal;
-var SheetOverlay = forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
-  DialogPrimitive2.Overlay,
-  {
-    ref,
-    className: cn(overlayClass, className),
-    ...props
-  }
-));
-SheetOverlay.displayName = "SheetOverlay";
-var SheetContent = forwardRef(
-  ({ className, children, side = "right", ...props }, ref) => /* @__PURE__ */ jsxs(SheetPortal, { children: [
-    /* @__PURE__ */ jsx(SheetOverlay, {}),
-    /* @__PURE__ */ jsxs(
-      DialogPrimitive2.Content,
-      {
-        ref,
-        className: cn(
-          "fixed z-50 flex h-full flex-col border-border bg-surface-raised shadow-lg transition duration-300 ease-in-out data-[state=open]:animate-in data-[state=closed]:animate-out motion-reduce:animate-none motion-reduce:transition-none",
-          side === "right" && "inset-y-0 right-0 w-full max-w-lg border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
-          side === "left" && "inset-y-0 left-0 w-full max-w-lg border-r data-[state=closed]:slide-out-to-left data-[state=open]:slide-in-from-left",
-          className
-        ),
-        ...props,
-        children: [
-          children,
-          /* @__PURE__ */ jsx(CloseButton, {})
-        ]
-      }
-    )
-  ] })
-);
-SheetContent.displayName = "SheetContent";
-function SheetHeader({ className, ...props }) {
-  return /* @__PURE__ */ jsx("div", { className: cn("border-b border-border px-6 py-4", className), ...props });
-}
-var SheetTitle = forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
-  DialogPrimitive2.Title,
-  {
-    ref,
-    className: cn("text-lg font-semibold text-text-primary", className),
-    ...props
-  }
-));
-SheetTitle.displayName = "SheetTitle";
-function SheetBody({ className, ...props }) {
-  return /* @__PURE__ */ jsx("div", { className: cn("flex-1 overflow-y-auto px-6 py-4", className), ...props });
-}
-function SheetFooter({ className, ...props }) {
-  return /* @__PURE__ */ jsx("div", { className: cn("flex justify-end gap-2 border-t border-border px-6 py-4", className), ...props });
-}
-function Skeleton({ className, ...props }) {
-  return /* @__PURE__ */ jsx(
-    "div",
-    {
-      className: cn("animate-pulse rounded-md bg-surface-overlay", className),
-      ...props
-    }
-  );
-}
 var toneClasses = {
   accent: "bg-accent",
   success: "bg-success",
@@ -3696,22 +4058,6 @@ var TabsContent = forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ j
   }
 ));
 TabsContent.displayName = "TabsContent";
-var TooltipProvider = TooltipPrimitive.Provider;
-var Tooltip = TooltipPrimitive.Root;
-var TooltipTrigger = TooltipPrimitive.Trigger;
-var TooltipContent = forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(TooltipPrimitive.Portal, { children: /* @__PURE__ */ jsx(
-  TooltipPrimitive.Content,
-  {
-    ref,
-    sideOffset,
-    className: cn(
-      "z-50 overflow-hidden rounded-md bg-surface-overlay px-2.5 py-1 text-xs text-text-secondary shadow-md animate-in fade-in-0 zoom-in-95",
-      className
-    ),
-    ...props
-  }
-) }));
-TooltipContent.displayName = "TooltipContent";
 var PinContext = createContext(null);
 function usePinControls(component2) {
   const controls = useContext(PinContext);
@@ -3878,30 +4224,6 @@ function ToastProvider({ children }) {
           },
           t.id
         ))
-      }
-    )
-  ] });
-}
-function ProductMark({
-  name,
-  initial,
-  compact = false,
-  className
-}) {
-  return /* @__PURE__ */ jsxs("span", { className: cn("inline-flex items-center gap-2", className), children: [
-    /* @__PURE__ */ jsx(
-      "span",
-      {
-        "aria-hidden": "true",
-        className: "flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent text-sm font-bold text-accent-foreground",
-        children: (initial ?? name.charAt(0)).toUpperCase()
-      }
-    ),
-    /* @__PURE__ */ jsx(
-      "span",
-      {
-        className: compact ? "sr-only" : "font-[family-name:var(--font-display)] text-lg tracking-tight text-text-primary",
-        children: name
       }
     )
   ] });
@@ -7970,4 +8292,4 @@ function SignOutPage({
   );
 }
 
-export { AccountCombobox, AddressAutocomplete, AddressAutocomplete2 as AddressCombobox, Alert, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, AppLauncher, Badge, BarChart, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, CATEGORICAL_PALETTE, CHART_GRID_COLOR, CHART_LABEL_STYLE, CHART_NEUTRAL_COLOR, CHART_SERIES_LIMIT, CHART_TICK_CATEGORY, CHART_TICK_VALUE, Card, CardHeader, CategoryChip, ChartCard, ChartDataTable, ChartEmpty, ChartLegend, ChartSkeleton, ChartSliceTooltipContent, ChartTooltipContent, Checkbox, CheckboxGroup, CommandGroup, CommandItem, CommandPalette, ConfirmProvider, DataTable, DateRangePicker, DayRangePicker, DefinitionItem, DefinitionList, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DonutChart, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, EMPTY_POSTAL_ADDRESS, EmptyState, EventCalendar, FileInput, FileViewer, FileViewerPanel, FilterBar, FormField, HoverCard, HoverCardContent, HoverCardTrigger, IMAGE_ALIGNMENTS, Input, Label, LineChart, MAX_CHIP_SEGMENTS, MAX_TABLE_SPAN, Money, MoneyInput, Monogram, MonthCalendar, MultiSelect, MultiStatusFilter, NEUTRAL_CATEGORICAL_COLOR, OVERFLOW_SEGMENT_COLOR, PageHeader, Pagination, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductMark, Progress, RICH_TEXT_EXTENDED_TAGS, RICH_TEXT_IMAGE_TAGS, RICH_TEXT_PROSE, RICH_TEXT_TABLE_TAGS, RICH_TEXT_TAGS, RadioGroup, RadioGroupItem, RichTextEditor, RichTextView, ScrollArea, SearchSelect, SegmentedControl, Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, SignInPage, SignOutPage, Skeleton, Spinner, StatCard, StatusBadge, StatusIndicator, StructuredAddressInput, Swatch, Switch, THEME_SCRIPT, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TextLink, Textarea, ThemeProvider, ThemeToggle, TimesheetTable, ToastProvider, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, VideoViewer, WEEKDAY_LABELS, addDays, alertVariants, badgeVariants, buttonVariants, capSeries, cardVariants, cn, compareMonths, createDefaultApi, createSegmentTracker, dateKey, daysInMonth, formatCalendarDate, formatChartValue, formatDate, formatDateKey, formatMoney, formatPeriodLabel, getCategoricalColor, getCategoricalSegments, imageAlignmentAttributes, isAllowedEditorHref, isPostalAddressDraftComplete, isRichTextEmpty, isWeekend, linkHrefErrorMessage, monthLabel, monthOfKey, monthWeeks, nextDayRange, normalizeLinkHref, parseDateKey, parseGooglePlaceAddress, postalAddressFromDraft, postalAddressToDraft, resolveSeriesColors, richTextTags, safeHref, safeImageAlignment, safeTableSpan, sanitizeRichText, seriesColor, shiftMonth, startOfWeek, themeScript, toast, todayIn, useConfirm, useTheme, useToast, weekdayOf };
+export { AccountCombobox, AddressAutocomplete, AddressAutocomplete2 as AddressCombobox, Alert, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, AppLauncher, AppSidebar, AppSidebarGroup, AppSidebarItem, AppSidebarTrigger, Badge, BarChart, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, CATEGORICAL_PALETTE, CHART_GRID_COLOR, CHART_LABEL_STYLE, CHART_NEUTRAL_COLOR, CHART_SERIES_LIMIT, CHART_TICK_CATEGORY, CHART_TICK_VALUE, Card, CardHeader, CategoryChip, ChartCard, ChartDataTable, ChartEmpty, ChartLegend, ChartSkeleton, ChartSliceTooltipContent, ChartTooltipContent, Checkbox, CheckboxGroup, CommandGroup, CommandItem, CommandPalette, ConfirmProvider, DataTable, DateRangePicker, DayRangePicker, DefinitionItem, DefinitionList, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DonutChart, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, EMPTY_POSTAL_ADDRESS, EmptyState, EventCalendar, FileInput, FileViewer, FileViewerPanel, FilterBar, FormField, HoverCard, HoverCardContent, HoverCardTrigger, IMAGE_ALIGNMENTS, Input, Label, LineChart, MAX_CHIP_SEGMENTS, MAX_TABLE_SPAN, Money, MoneyInput, Monogram, MonthCalendar, MultiSelect, MultiStatusFilter, NEUTRAL_CATEGORICAL_COLOR, OVERFLOW_SEGMENT_COLOR, PageHeader, Pagination, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductMark, Progress, RICH_TEXT_EXTENDED_TAGS, RICH_TEXT_IMAGE_TAGS, RICH_TEXT_PROSE, RICH_TEXT_TABLE_TAGS, RICH_TEXT_TAGS, RadioGroup, RadioGroupItem, RichTextEditor, RichTextView, ScrollArea, SearchSelect, SegmentedControl, Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, SignInPage, SignOutPage, Skeleton, Spinner, StatCard, StatusBadge, StatusIndicator, StructuredAddressInput, Swatch, Switch, THEME_SCRIPT, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TextLink, Textarea, ThemeProvider, ThemeToggle, TimesheetTable, ToastProvider, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, VideoViewer, WEEKDAY_LABELS, addDays, alertVariants, badgeVariants, buttonVariants, capSeries, cardVariants, cn, compareMonths, createDefaultApi, createSegmentTracker, dateKey, daysInMonth, formatCalendarDate, formatChartValue, formatDate, formatDateKey, formatMoney, formatPeriodLabel, getCategoricalColor, getCategoricalSegments, imageAlignmentAttributes, isAllowedEditorHref, isPostalAddressDraftComplete, isRichTextEmpty, isWeekend, linkHrefErrorMessage, monthLabel, monthOfKey, monthWeeks, nextDayRange, normalizeLinkHref, parseDateKey, parseGooglePlaceAddress, postalAddressFromDraft, postalAddressToDraft, resolveSeriesColors, richTextTags, safeHref, safeImageAlignment, safeTableSpan, sanitizeRichText, seriesColor, shiftMonth, startOfWeek, themeScript, toast, todayIn, useConfirm, useTheme, useToast, weekdayOf };

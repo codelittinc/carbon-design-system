@@ -25,12 +25,14 @@ SheetOverlay.displayName = "SheetOverlay";
 
 interface SheetContentProps extends React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
   side?: "left" | "right";
+  /** Classes for the dimmed overlay behind the panel. */
+  overlayClassName?: string;
 }
 
 const SheetContent = forwardRef<React.ComponentRef<typeof DialogPrimitive.Content>, SheetContentProps>(
-  ({ className, children, side = "right", ...props }, ref) => (
+  ({ className, overlayClassName, children, side = "right", ...props }, ref) => (
     <SheetPortal>
-      <SheetOverlay />
+      <SheetOverlay className={overlayClassName} />
       <DialogPrimitive.Content
         ref={ref}
         className={cn(
