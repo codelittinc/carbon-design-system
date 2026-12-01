@@ -103,11 +103,11 @@ describe("AppSidebar review follow-ups", () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(false);
   });
 
-  it("announces the rail and the Sheet state with aria-expanded", async () => {
+  it("announces the Sheet state on the trigger; the toggle's label already says what it does", async () => {
     const { rerender } = render(<Harness collapsed />);
-    expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveAttribute("aria-expanded", "false");
+    expect(screen.getByRole("button", { name: "Expand sidebar" })).not.toHaveAttribute("aria-expanded");
     rerender(<Harness collapsed={false} />);
-    expect(screen.getByRole("button", { name: "Collapse sidebar" })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: "Collapse sidebar" })).not.toHaveAttribute("aria-expanded");
     const trigger = screen.getByRole("button", { name: "Open navigation" });
     expect(trigger).toHaveAttribute("aria-expanded", "false");
     await userEvent.setup().click(trigger);
@@ -212,5 +212,20 @@ describe("AppSidebar second review follow-ups", () => {
       />,
     );
     expect(screen.getByRole("status")).toHaveTextContent("Loading navigation");
+  });
+});
+
+describe("AppSidebar third review follow-ups", () => {
+  it("draws nothing for a group whose items are an empty Fragment", () => {
+    const isAdmin = false;
+    render(
+      <AppSidebar productName="B" collapsed={false} onCollapsedChange={() => {}} mobileOpen={false} onMobileOpenChange={() => {}}>
+        <AppSidebarGroup heading="Admin">
+          <>{isAdmin && <AppSidebarItem href="/admin" label="Users" icon={UsersIcon} />}</>
+        </AppSidebarGroup>
+      </AppSidebar>,
+    );
+    expect(screen.queryByText("Admin")).toBeNull();
+    expect(screen.getByRole("navigation").querySelector("ul")).toBeNull();
   });
 });

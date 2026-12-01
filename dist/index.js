@@ -2,7 +2,7 @@
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import * as React2 from 'react';
-import { forwardRef, createContext, useRef, useEffect, useCallback, useState, useImperativeHandle, useSyncExternalStore, useMemo, useContext, useLayoutEffect, Children, useId, Fragment as Fragment$1, isValidElement, cloneElement } from 'react';
+import { forwardRef, createContext, useRef, useEffect, useCallback, useState, useMemo, useImperativeHandle, useSyncExternalStore, useContext, useLayoutEffect, Children, useId, Fragment as Fragment$1, isValidElement, cloneElement } from 'react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { Slot, Slottable } from '@radix-ui/react-slot';
 import { cva } from 'class-variance-authority';
@@ -1922,6 +1922,7 @@ function appSidebarItemClass(active, { place, collapsed }) {
   );
 }
 var appSidebarHeadingClass = "mb-1 truncate px-2 text-[10px] font-medium uppercase tracking-widest text-text-secondary";
+var useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 var focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/50";
 function BrandRow({
   name,
@@ -1984,7 +1985,7 @@ var AppSidebar = forwardRef(
     useEffect(() => {
       onMobileOpenChangeRef.current = onMobileOpenChange;
     });
-    useEffect(() => {
+    useIsomorphicLayoutEffect(() => {
       if (!mobileOpen || typeof window.matchMedia !== "function") return;
       const query = window.matchMedia(MD_QUERY);
       if (query.matches) {
@@ -2017,7 +2018,15 @@ var AppSidebar = forwardRef(
       }
       tryFocus(asideRef.current?.querySelector("a[href], button:not([disabled])"));
     };
-    const closeSheet = () => onMobileOpenChange(false);
+    const closeSheet = useCallback(() => onMobileOpenChangeRef.current(false), []);
+    const [sheetMounted, setSheetMounted] = useState(false);
+    const sheetContentRef = useCallback((node) => setSheetMounted(node !== null), []);
+    const sheetHolds = mobileOpen || sheetMounted;
+    const asideContext = useMemo(() => ({ place: "aside", collapsed }), [collapsed]);
+    const sheetContext = useMemo(
+      () => ({ place: "sheet", collapsed: false, onNavigate: closeSheet }),
+      [closeSheet]
+    );
     const asideRef = useRef(null);
     const setAsideRef = useCallback(
       (node) => {
@@ -2049,15 +2058,14 @@ var AppSidebar = forwardRef(
           ),
           children: /* @__PURE__ */ jsxs(TooltipProvider, { delayDuration: 400, children: [
             /* @__PURE__ */ jsx(BrandRow, { name: productName, initial: productInitial, link: brandLink, compact: collapsed }),
-            belowBrand && !mobileOpen ? /* @__PURE__ */ jsx("div", { className: cn("shrink-0 border-b border-border-subtle px-3 py-2", collapsed && "hidden"), children: belowBrand }) : null,
-            /* @__PURE__ */ jsx(AppSidebarContext.Provider, { value: { place: "aside", collapsed }, children: /* @__PURE__ */ jsx(NavBody, { label: navLabel, loading, loadingLabel, inSheet: false, children: mobileOpen ? null : children }) }),
+            belowBrand && !sheetHolds ? /* @__PURE__ */ jsx("div", { className: cn("shrink-0 border-b border-border-subtle px-3 py-2", collapsed && "hidden"), children: belowBrand }) : null,
+            /* @__PURE__ */ jsx(AppSidebarContext.Provider, { value: asideContext, children: /* @__PURE__ */ jsx(NavBody, { label: navLabel, loading, loadingLabel, inSheet: false, children: sheetHolds ? null : children }) }),
             /* @__PURE__ */ jsx(
               Button,
               {
                 type: "button",
                 variant: "ghost",
                 "aria-label": collapsed ? expandLabel : collapseLabel,
-                "aria-expanded": !collapsed,
                 onClick: () => onCollapsedChange(!collapsed),
                 className: "h-10 w-full shrink-0 rounded-none border-t border-border-subtle text-text-muted hover:text-text-primary focus-visible:ring-inset",
                 children: collapsed ? /* @__PURE__ */ jsx(PanelLeft, { size: 16, "aria-hidden": "true" }) : /* @__PURE__ */ jsx(PanelLeftClose, { size: 16, "aria-hidden": "true" })
@@ -2069,6 +2077,7 @@ var AppSidebar = forwardRef(
       /* @__PURE__ */ jsx(Sheet, { open: mobileOpen, onOpenChange: onMobileOpenChange, children: /* @__PURE__ */ jsxs(
         SheetContent,
         {
+          ref: sheetContentRef,
           side: "left",
           "aria-describedby": void 0,
           className: cn("w-72 max-w-[85vw] md:hidden", sheetClassName),
@@ -2095,7 +2104,7 @@ var AppSidebar = forwardRef(
             ) : /* @__PURE__ */ jsx(ProductMark, { name: productName, initial: productInitial }) }) }),
             belowBrand ? /* @__PURE__ */ jsx("div", { className: "border-b border-border px-3 py-2", children: belowBrand }) : null,
             sheetOnly ? /* @__PURE__ */ jsx("div", { className: "border-b border-border px-3 py-2", children: sheetOnly }) : null,
-            /* @__PURE__ */ jsx(AppSidebarContext.Provider, { value: { place: "sheet", collapsed: false, onNavigate: closeSheet }, children: /* @__PURE__ */ jsx(NavBody, { label: navLabel, loading, loadingLabel, inSheet: true, children }) })
+            /* @__PURE__ */ jsx(AppSidebarContext.Provider, { value: sheetContext, children: /* @__PURE__ */ jsx(NavBody, { label: navLabel, loading, loadingLabel, inSheet: true, children }) })
           ]
         }
       ) })
@@ -2103,6 +2112,11 @@ var AppSidebar = forwardRef(
   }
 );
 AppSidebar.displayName = "AppSidebar";
+function hasItems(children) {
+  return Children.toArray(children).some(
+    (child) => isValidElement(child) && child.type === Fragment$1 ? hasItems(child.props.children) : true
+  );
+}
 function AppSidebarGroup({
   heading,
   children,
@@ -2110,7 +2124,7 @@ function AppSidebarGroup({
 }) {
   const { collapsed } = useAppSidebarContext();
   const headingId = useId();
-  if (Children.toArray(children).length === 0) return null;
+  if (!hasItems(children)) return null;
   return /* @__PURE__ */ jsxs("div", { className: cn("mb-4 last:mb-0", className), children: [
     heading ? /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsx("p", { id: headingId, className: collapsed ? "sr-only" : appSidebarHeadingClass, children: heading }),
@@ -3700,7 +3714,7 @@ function createSegmentTracker(options = {}) {
     }
   };
 }
-var useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+var useIsomorphicLayoutEffect2 = typeof window === "undefined" ? useEffect : useLayoutEffect;
 var SIGNING_PARAM = /^(x-amz-.*|signature|expires|awsaccesskeyid|key-pair-id|policy)$/i;
 function videoIdentity(src) {
   try {
@@ -3771,7 +3785,7 @@ var VideoViewer = forwardRef(
         position.current = startAt;
       }
     };
-    useIsomorphicLayoutEffect(() => {
+    useIsomorphicLayoutEffect2(() => {
       if (previousSrc.current === src) return;
       previousSrc.current = src;
       const sameVideo = previousIdentity.current === identity;
@@ -3789,7 +3803,7 @@ var VideoViewer = forwardRef(
         resume.current = { time: position.current, playing: wasPlaying.current };
       }
     }, [src]);
-    useIsomorphicLayoutEffect(() => {
+    useIsomorphicLayoutEffect2(() => {
       callbacks.current = { onSegment, onError };
     });
     useEffect(() => {

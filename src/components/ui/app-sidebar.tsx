@@ -1,6 +1,16 @@
 "use client";
 
-import { forwardRef, useCallback, useEffect, useRef, type ReactElement, type ReactNode } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cn } from "@/lib/cn";
 import { Button } from "./button";
@@ -10,6 +20,9 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./sheet";
 import { Skeleton } from "./skeleton";
 import { TooltipProvider } from "./tooltip";
 import { AppSidebarContext, isNewTabClick, MD_QUERY, SKELETON_ROWS } from "./app-sidebar-context";
+
+/** useLayoutEffect in the browser, useEffect on the server (no SSR warning). */
+const useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export interface AppSidebarProps {
   /** Drawn with `ProductMark`; also the phone Sheet's title. */
@@ -143,8 +156,9 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
     });
 
     // Close the Sheet once the viewport reaches `md`, so no focus trap is left
-    // over a desktop layout.
-    useEffect(() => {
+    // over a desktop layout. A layout effect, so a Sheet opened at desktop
+    // width closes before the browser paints the (then empty) aside.
+    useIsomorphicLayoutEffect(() => {
       if (!mobileOpen || typeof window.matchMedia !== "function") return;
       const query = window.matchMedia(MD_QUERY);
       if (query.matches) {
@@ -186,7 +200,21 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
       tryFocus(asideRef.current?.querySelector<HTMLElement>("a[href], button:not([disabled])"));
     };
 
-    const closeSheet = () => onMobileOpenChange(false);
+    // Stable, so the Sheet's context value doesn't change on every render.
+    const closeSheet = useCallback(() => onMobileOpenChangeRef.current(false), []);
+
+    // The Sheet's content stays mounted while its 300ms exit animation plays.
+    // Track it, so the aside waits for it to unmount before mounting its own
+    // items and slot again: one copy at a time, refs never left null.
+    const [sheetMounted, setSheetMounted] = useState(false);
+    const sheetContentRef = useCallback((node: HTMLDivElement | null) => setSheetMounted(node !== null), []);
+    const sheetHolds = mobileOpen || sheetMounted;
+
+    const asideContext = useMemo(() => ({ place: "aside" as const, collapsed }), [collapsed]);
+    const sheetContext = useMemo(
+      () => ({ place: "sheet" as const, collapsed: false, onNavigate: closeSheet }),
+      [closeSheet],
+    );
 
     // Stable, so a callback ref is not detached and reattached on every
     // render; a React 19 ref's cleanup is passed back to React.
@@ -226,21 +254,20 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
                 aside drops its items and slot, so each is mounted once: an
                 item's ref, id or data-tour points at the copy on screen. In the
                 rail the slot is only hidden, so its own state survives. */}
-            {belowBrand && !mobileOpen ? (
+            {belowBrand && !sheetHolds ? (
               <div className={cn("shrink-0 border-b border-border-subtle px-3 py-2", collapsed && "hidden")}>
                 {belowBrand}
               </div>
             ) : null}
-            <AppSidebarContext.Provider value={{ place: "aside", collapsed }}>
+            <AppSidebarContext.Provider value={asideContext}>
               <NavBody label={navLabel} loading={loading} loadingLabel={loadingLabel} inSheet={false}>
-                {mobileOpen ? null : children}
+                {sheetHolds ? null : children}
               </NavBody>
             </AppSidebarContext.Provider>
             <Button
               type="button"
               variant="ghost"
               aria-label={collapsed ? expandLabel : collapseLabel}
-              aria-expanded={!collapsed}
               onClick={() => onCollapsedChange(!collapsed)}
               className="h-10 w-full shrink-0 rounded-none border-t border-border-subtle text-text-muted hover:text-text-primary focus-visible:ring-inset"
             >
@@ -254,6 +281,7 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
         </aside>
         <Sheet open={mobileOpen} onOpenChange={onMobileOpenChange}>
           <SheetContent
+            ref={sheetContentRef}
             side="left"
             aria-describedby={undefined}
             className={cn("w-72 max-w-[85vw] md:hidden", sheetClassName)}
@@ -282,7 +310,7 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
             </SheetHeader>
             {belowBrand ? <div className="border-b border-border px-3 py-2">{belowBrand}</div> : null}
             {sheetOnly ? <div className="border-b border-border px-3 py-2">{sheetOnly}</div> : null}
-            <AppSidebarContext.Provider value={{ place: "sheet", collapsed: false, onNavigate: closeSheet }}>
+            <AppSidebarContext.Provider value={sheetContext}>
               <NavBody label={navLabel} loading={loading} loadingLabel={loadingLabel} inSheet>
                 {children}
               </NavBody>

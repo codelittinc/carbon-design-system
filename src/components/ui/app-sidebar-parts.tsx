@@ -2,7 +2,9 @@
 
 import {
   Children,
+  Fragment,
   forwardRef,
+  isValidElement,
   useId,
   useState,
   type AnchorHTMLAttributes,
@@ -37,6 +39,13 @@ export interface AppSidebarGroupProps {
   className?: string;
 }
 
+/** Whether anything renders, looking inside Fragments (`<>{isAdmin && <Item/>}</>`). */
+function hasItems(children: ReactNode): boolean {
+  return Children.toArray(children).some((child) =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment ? hasItems(child.props.children) : true,
+  );
+}
+
 /**
  * One list of items, with an optional heading. In the icon rail the heading
  * becomes a short divider and stays as screen-reader text, so the list keeps
@@ -49,7 +58,7 @@ export function AppSidebarGroup({
 }: AppSidebarGroupProps): ReactElement | null {
   const { collapsed } = useAppSidebarContext();
   const headingId = useId();
-  if (Children.toArray(children).length === 0) return null;
+  if (!hasItems(children)) return null;
   return (
     <div className={cn("mb-4 last:mb-0", className)}>
       {heading ? (
@@ -125,6 +134,9 @@ export const AppSidebarItem = forwardRef<HTMLAnchorElement, AppSidebarItemProps>
     return (
       <li>
         <Tooltip open={collapsed && tooltipOpen} onOpenChange={(open) => setTooltipOpen(collapsed && open)}>
+          {/* Radix also describes the link by the open tooltip, so a screen
+              reader can hear the label twice in the rail. Radix always adds it;
+              accepted (UX design) rather than hidden with a blank label. */}
           <TooltipTrigger asChild>{link}</TooltipTrigger>
           {collapsed && (
             <TooltipContent side="right" align="center" sideOffset={12}>
