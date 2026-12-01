@@ -246,3 +246,22 @@ describe("AppSidebar sixth review follow-ups", () => {
     expect(screen.getByRole("link", { name: "People" })).toHaveAttribute("aria-current", "location");
   });
 });
+
+describe("AppSidebar seventh review follow-ups", () => {
+  it("hands focus to the toggle when collapsing hides a focused slot control", () => {
+    const Bar = ({ collapsed }: { collapsed: boolean }) => (
+      <AppSidebar
+        productName="B"
+        collapsed={collapsed}
+        onCollapsedChange={() => {}}
+        mobileOpen={false}
+        onMobileOpenChange={() => {}}
+        belowBrand={<button type="button">Mode</button>}
+      />
+    );
+    const { rerender } = render(<Bar collapsed={false} />);
+    screen.getByRole("button", { name: "Mode" }).focus();
+    rerender(<Bar collapsed />);
+    expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveFocus();
+  });
+});

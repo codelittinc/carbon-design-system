@@ -1922,10 +1922,20 @@ function appSidebarItemClass(active, { place, collapsed }) {
   );
 }
 var appSidebarHeadingClass = "mb-1 truncate px-2 text-[10px] font-medium uppercase tracking-widest text-text-secondary";
+var mdQuery = null;
+var mdSource = null;
+function md() {
+  if (typeof window.matchMedia !== "function") return null;
+  if (mdSource !== window.matchMedia) {
+    mdSource = window.matchMedia;
+    mdQuery = window.matchMedia(MD_QUERY);
+  }
+  return mdQuery;
+}
 function subscribeToMd(onChange) {
-  if (typeof window.matchMedia !== "function") return () => {
+  const query = md();
+  if (!query) return () => {
   };
-  const query = window.matchMedia(MD_QUERY);
   if (typeof query.addEventListener === "function") {
     query.addEventListener("change", onChange);
     return () => query.removeEventListener("change", onChange);
@@ -1934,7 +1944,7 @@ function subscribeToMd(onChange) {
   return () => query.removeListener(onChange);
 }
 function readMd() {
-  return typeof window.matchMedia === "function" && window.matchMedia(MD_QUERY).matches;
+  return md()?.matches ?? false;
 }
 var useIsomorphicLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 var focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/50";
@@ -2026,6 +2036,11 @@ var AppSidebar = forwardRef(
     const sheetContentRef = useCallback((node) => setSheetMounted(node !== null), []);
     const sheetOpen = mobileOpen && !desktop;
     const sheetHolds = sheetOpen || sheetMounted;
+    const slotRef = useRef(null);
+    const toggleRef = useRef(null);
+    useIsomorphicLayoutEffect(() => {
+      if (collapsed && slotRef.current?.contains(document.activeElement)) toggleRef.current?.focus();
+    }, [collapsed]);
     const asideContext = useMemo(() => ({ place: "aside", collapsed }), [collapsed]);
     const sheetContext = useMemo(
       () => ({ place: "sheet", collapsed: false, onNavigate: closeSheet }),
@@ -2070,11 +2085,12 @@ var AppSidebar = forwardRef(
                 compact: collapsed
               }
             ),
-            belowBrand && !sheetHolds ? /* @__PURE__ */ jsx("div", { className: cn("shrink-0 border-b border-border-subtle px-3 py-2", collapsed && "hidden"), children: belowBrand }) : null,
+            belowBrand && !sheetHolds ? /* @__PURE__ */ jsx("div", { ref: slotRef, className: cn("shrink-0 border-b border-border-subtle px-3 py-2", collapsed && "hidden"), children: belowBrand }) : null,
             /* @__PURE__ */ jsx(AppSidebarContext.Provider, { value: asideContext, children: /* @__PURE__ */ jsx(NavBody, { label: navLabel, loading, loadingLabel, inSheet: false, children: sheetHolds ? null : children }) }),
             /* @__PURE__ */ jsx(
               Button,
               {
+                ref: toggleRef,
                 type: "button",
                 variant: "ghost",
                 "aria-label": collapsed ? expandLabel : collapseLabel,

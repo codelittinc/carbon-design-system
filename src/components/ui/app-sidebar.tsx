@@ -23,9 +23,22 @@ import { TooltipProvider } from "./tooltip";
 import { AppSidebarContext, isNewTabClick, MD_QUERY, SKELETON_ROWS } from "./app-sidebar-context";
 
 /** Whether the viewport is at `md` or wider, as a store for useSyncExternalStore. */
+let mdQuery: MediaQueryList | null = null;
+let mdSource: typeof window.matchMedia | null = null;
+function md(): MediaQueryList | null {
+  if (typeof window.matchMedia !== "function") return null;
+  // One shared list, not one per render; made again only if matchMedia itself
+  // is replaced (a test stub).
+  if (mdSource !== window.matchMedia) {
+    mdSource = window.matchMedia;
+    mdQuery = window.matchMedia(MD_QUERY);
+  }
+  return mdQuery;
+}
+
 function subscribeToMd(onChange: () => void): () => void {
-  if (typeof window.matchMedia !== "function") return () => {};
-  const query = window.matchMedia(MD_QUERY);
+  const query = md();
+  if (!query) return () => {};
   if (typeof query.addEventListener === "function") {
     query.addEventListener("change", onChange);
     return () => query.removeEventListener("change", onChange);
@@ -35,7 +48,7 @@ function subscribeToMd(onChange: () => void): () => void {
 }
 
 function readMd(): boolean {
-  return typeof window.matchMedia === "function" && window.matchMedia(MD_QUERY).matches;
+  return md()?.matches ?? false;
 }
 
 /** useLayoutEffect in the browser, useEffect on the server (no SSR warning). */
@@ -224,6 +237,14 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
     const sheetOpen = mobileOpen && !desktop;
     const sheetHolds = sheetOpen || sheetMounted;
 
+    // Collapsing hides the slot under the brand. If focus was in it, hand it to
+    // the toggle instead of letting it fall to the page body.
+    const slotRef = useRef<HTMLDivElement>(null);
+    const toggleRef = useRef<HTMLButtonElement>(null);
+    useIsomorphicLayoutEffect(() => {
+      if (collapsed && slotRef.current?.contains(document.activeElement)) toggleRef.current?.focus();
+    }, [collapsed]);
+
     const asideContext = useMemo(() => ({ place: "aside" as const, collapsed }), [collapsed]);
     const sheetContext = useMemo(
       () => ({ place: "sheet" as const, collapsed: false, onNavigate: closeSheet }),
@@ -276,7 +297,7 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
                 item's ref, id or data-tour points at the copy on screen. In the
                 rail the slot is only hidden, so its own state survives. */}
             {belowBrand && !sheetHolds ? (
-              <div className={cn("shrink-0 border-b border-border-subtle px-3 py-2", collapsed && "hidden")}>
+              <div ref={slotRef} className={cn("shrink-0 border-b border-border-subtle px-3 py-2", collapsed && "hidden")}>
                 {belowBrand}
               </div>
             ) : null}
@@ -286,6 +307,7 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
               </NavBody>
             </AppSidebarContext.Provider>
             <Button
+              ref={toggleRef}
               type="button"
               variant="ghost"
               aria-label={collapsed ? expandLabel : collapseLabel}
