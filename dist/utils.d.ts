@@ -317,6 +317,22 @@ declare const RICH_TEXT_TABLE_PROSE: string;
 declare const RICH_TEXT_PROSE: string;
 
 /**
+ * The letters `Avatar` shows for a person, or `""` when nothing gives a
+ * letter. Exported so apps and tests get the same answer.
+ *
+ * A name gives the first letter of its first and last word ("Mary Ann Smith"
+ * is "MS", "Cher" is "C"). Before that: anything in brackets goes ("Robert
+ * (Bob) Smith" is "RS", "Kaio <kaio@x.com>" is "K"), so does everything after
+ * the first comma ("Jane Doe, CAM" is "JD"), and so does a word that starts
+ * with a digit. A leading title goes when a word follows it ("Dr. Smith" is
+ * "S"); a trailing suffix goes when two words stay ("John Smith Jr." is "JS",
+ * "Naomasa Ii" is "NI"). Pass names as "First Last". An email gives the same
+ * from its local part, split on `.`, `_` and `-` and cut at `+`; its domain is
+ * never read. Letters are uppercased without a locale.
+ */
+declare function deriveAvatarInitials(name?: string | null, email?: string | null): string;
+
+/**
  * The pre-paint theme script, kept apart from `components/ui/theme.tsx` so it
  * carries no `"use client"` and no React. A Next.js root layout is a server
  * component and builds this string there; imported from the package root it
@@ -353,5 +369,5 @@ declare function themeScript({ defaultTheme }?: ThemeScriptOptions): string;
  */
 declare const THEME_SCRIPT: string;
 
-export { CATEGORICAL_PALETTE, IMAGE_ALIGNMENTS, MAX_CHIP_SEGMENTS, MAX_TABLE_SPAN, NEUTRAL_CATEGORICAL_COLOR, OVERFLOW_SEGMENT_COLOR, RICH_TEXT_EXTENDED_TAGS, RICH_TEXT_IMAGE_TAGS, RICH_TEXT_PROSE, RICH_TEXT_TABLE_PROSE, RICH_TEXT_TABLE_TAGS, RICH_TEXT_TAGS, THEME_SCRIPT, cn, formatDate, formatMoney, formatPeriodLabel, getCategoricalColor, getCategoricalSegments, imageAlignmentAttributes, isAllowedEditorHref, isRichTextEmpty, linkHrefErrorMessage, normalizeLinkHref, richTextTags, safeHref, safeImageAlignment, safeTableSpan, sanitizeRichText, themeScript };
+export { CATEGORICAL_PALETTE, IMAGE_ALIGNMENTS, MAX_CHIP_SEGMENTS, MAX_TABLE_SPAN, NEUTRAL_CATEGORICAL_COLOR, OVERFLOW_SEGMENT_COLOR, RICH_TEXT_EXTENDED_TAGS, RICH_TEXT_IMAGE_TAGS, RICH_TEXT_PROSE, RICH_TEXT_TABLE_PROSE, RICH_TEXT_TABLE_TAGS, RICH_TEXT_TAGS, THEME_SCRIPT, cn, deriveAvatarInitials, formatDate, formatMoney, formatPeriodLabel, getCategoricalColor, getCategoricalSegments, imageAlignmentAttributes, isAllowedEditorHref, isRichTextEmpty, linkHrefErrorMessage, normalizeLinkHref, richTextTags, safeHref, safeImageAlignment, safeTableSpan, sanitizeRichText, themeScript };
 export type { CategoricalSegment, ImageAlignment, LinkHrefOptions, LinkHrefReason, LinkHrefResult, RichTextFormatting, RichTextSanitizeOptions, Theme, ThemeScriptOptions };

@@ -19,6 +19,9 @@ interface ProductMarkProps {
  * the name in the display font. Every Carbon app draws its sidebar header and
  * its signed-out / access-denied screen with it, so the apps look like one
  * family and a page outside the shell still says which app it belongs to.
+ *
+ * Only for a Carbon app's own brand. A third-party tool or a non-app record
+ * is a `Monogram`; a person is an `Avatar`.
  */
 export function ProductMark({
   name,

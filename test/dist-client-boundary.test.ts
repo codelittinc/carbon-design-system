@@ -107,6 +107,11 @@ describe("committed dist/ client boundary", () => {
     expect(typeof utils.formatPeriodLabel).toBe("function");
   });
 
+  it("exports deriveAvatarInitials from the utils entry, for server components", async () => {
+    const utils = await import("../src/utils");
+    expect(utils.deriveAvatarInitials("Kaio Magalhaes")).toBe("KM");
+  });
+
   it("exports themeScript and THEME_SCRIPT from the utils entry", async () => {
     // A Next.js root layout is a server component and builds this string there.
     // From the package root it is a client reference and fails the build.

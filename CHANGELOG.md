@@ -8,6 +8,19 @@ Each entry corresponds to a published version. When you bump the version in
 `package.json`, add a matching `## [x.y.z]` section here — the publish workflow
 uses it as the GitHub Release notes.
 
+## [2.2.0] - 2026-12-01
+
+### Added
+
+- **`Avatar`**: a person's photo or initials, in four sizes, with fallback to initials when the photo fails.
+  - Props: `name`, `email`, `src` (each optional, `null` allowed), `size` (`xs` 28px, `sm` 32px, `md` 40px by default, `lg` 48px), `referrerPolicy` (`no-referrer` by default, so the page's URL never reaches the photo's host) and `className`. sm, md and lg match `Monogram`'s sizes, so `<Monogram … className="rounded-full" />` used for a person can be swapped for `<Avatar … />` at the same size.
+  - The initials are the first letters of the first and last word of the name ("Mary Ann Smith" is "MS", "Cher" is "C"), or of the email's part before the @ ("kaio.magalhaes@codelitt.com" is "KM"); the domain is never used. Anything in brackets ("Kaio <kaio@codelitt.com>" is "K"), everything after the first comma ("Jane Doe, CAM" is "JD") and a word starting with a digit are dropped. A leading title goes when a word follows it ("Dr. Smith" is "S"); a trailing suffix goes when two words stay ("John Smith Jr." is "JS", "Naomasa Ii" is "NI"). Pass names as "First Last": "Smith, John" gives "S", or the email's initials when an email is given. The first letter is found by one fixed rule rather than the runtime's text segmenter, so the server and the browser agree (apart from letters newer than an engine's Unicode tables). With neither, a person icon shows.
+  - The initials show while the photo is missing, loading or broken, so a broken link never shows a broken-image icon. A photo that loaded before hydration is picked up too; a photo is only ever dropped on the browser's error event, never on a guess. When `src` changes, the initials show until the new photo loads. A loaded photo has no fill behind it, so transparent pixels show the page.
+  - It is decorative and hidden from screen readers. Show the name beside it, or put it in the label of the `Button` around it (the account-menu recipe is in its JSDoc and the README).
+  - `deriveAvatarInitials(name, email)`: the letters Avatar shows, or `""` when there are none. Also exported from `@codelittinc/carbon-design-system/utils`, so a server component can call it.
+- `UserIcon` in the icon set (the person icon Avatar shows when there is no name or email).
+- The JSDoc of `Monogram` and `ProductMark` now states which mark to use: a person is an `Avatar`, a third-party tool or a non-app record is a `Monogram`, a Carbon app's own brand is a `ProductMark`. Never add `rounded-full` to a Monogram to make it a person.
+
 ## [2.1.1] - 2026-12-01
 
 ### Fixed

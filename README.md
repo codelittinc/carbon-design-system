@@ -145,6 +145,7 @@ import { Button, Badge, DataTable, useToast } from "@codelittinc/carbon-design-s
 
 ## Components
 
+Identity: Avatar (a person) · Monogram (a third-party tool or a non-app record) · ProductMark (a Carbon app's own brand)
 Forms: Button · Input · Textarea · Checkbox · Switch · Select · MoneyInput · SearchSelect · AddressAutocomplete
 Overlays: Dialog · AlertDialog · DropdownMenu · Sheet · Popover · Tooltip · CommandPalette · Toast · FileViewer
 Data display: Badge · StatusBadge · DataTable · Tabs · Progress · Skeleton · Separator · ScrollArea · EmptyState · PageHeader · Card / CardHeader · Swatch
@@ -168,6 +169,34 @@ re-exports (a Next client boundary may keep the whole list). They render `aria-h
 control around an icon-only button. The list lives in
 [`src/components/ui/icons.ts`](src/components/ui/icons.ts); add an icon there rather than
 importing `lucide-react` in the app.
+
+### Avatar, Monogram or ProductMark
+
+- A person: `Avatar` (a circle).
+- A third-party tool, or a Carbon record that is not an app (a product, a tool): `Monogram` (a rounded square).
+- A Carbon app's own brand: `ProductMark` (a solid accent square and the app's name).
+
+Never add `rounded-full` to a Monogram to make it a person.
+
+An Avatar is decorative and hidden from screen readers. Show the name beside it, or put it in the
+label of the `Button` around it. For an account menu:
+
+```tsx
+import { Avatar, Button, DropdownMenu, DropdownMenuTrigger } from "@codelittinc/carbon-design-system";
+
+<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="ghost" size="icon" className="rounded-full" aria-label={`Account: ${email}`}>
+      <Avatar name={name} email={email} src={imageUrl} size="xs" />
+    </Button>
+  </DropdownMenuTrigger>
+  {/* DropdownMenuContent … */}
+</DropdownMenu>
+```
+
+While "viewing as" someone, pass `src={null}` and `className="ring-2 ring-info"`. The ring is color
+only, so put "viewing as" in the label too (`aria-label="Account: x, viewing as y"`), not only in the
+ring.
 
 ### FileViewer
 
