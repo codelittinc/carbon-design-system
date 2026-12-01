@@ -1,0 +1,172 @@
+"use client";
+
+import {
+  Children,
+  forwardRef,
+  useId,
+  useState,
+  type AnchorHTMLAttributes,
+  type ButtonHTMLAttributes,
+  type ComponentType,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { Slot, Slottable } from "@radix-ui/react-slot";
+import { cn } from "@/lib/cn";
+import { Button } from "./button";
+import { MenuIcon } from "./icons";
+import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
+import {
+  appSidebarHeadingClass,
+  appSidebarItemClass,
+  useAppSidebarContext,
+} from "./app-sidebar-context";
+
+/** Any icon component; every lucide icon (and every `*Icon` export here) fits. */
+export type AppSidebarIcon = ComponentType<{
+  size?: number | string;
+  className?: string;
+  "aria-hidden"?: boolean | "true" | "false";
+}>;
+
+export interface AppSidebarGroupProps {
+  /** Shown above the items. `""`, `null` or none draws no heading and no divider. */
+  heading?: string | null;
+  /**
+   * `AppSidebarItem` elements, directly or as an array. A group with none
+   * draws nothing. A component of your own that returns `null` still counts as
+   * an item, so filter the list before you pass it.
+   */
+  children?: ReactNode;
+  className?: string;
+}
+
+/**
+ * One list of items, with an optional heading. In the icon rail the heading
+ * becomes a short divider and stays as screen-reader text, so the list keeps
+ * its name.
+ */
+export function AppSidebarGroup({
+  heading,
+  children,
+  className,
+}: AppSidebarGroupProps): ReactElement | null {
+  const { collapsed } = useAppSidebarContext();
+  const headingId = useId();
+  if (Children.toArray(children).length === 0) return null;
+  return (
+    <div className={cn("mb-4 last:mb-0", className)}>
+      {heading ? (
+        <>
+          <p id={headingId} className={collapsed ? "sr-only" : appSidebarHeadingClass}>
+            {heading}
+          </p>
+          {collapsed && <div aria-hidden="true" className="mx-auto mb-1 h-px w-6 bg-border" />}
+        </>
+      ) : null}
+      <ul aria-labelledby={heading ? headingId : undefined} className="space-y-0.5">
+        {children}
+      </ul>
+    </div>
+  );
+}
+
+export interface AppSidebarItemProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children"> {
+  /** The visible text; in the icon rail, the screen-reader text and the tooltip. */
+  label: string;
+  icon: AppSidebarIcon;
+  /** The current page. The app decides; the sidebar never reads the URL. */
+  active?: boolean;
+  /**
+   * Styles your router's link instead of rendering an `<a>`. Pass it EMPTY,
+   * `<AppSidebarItem asChild label="People" icon={UsersIcon}><Link href="/people" /></AppSidebarItem>`:
+   * the icon and label are put inside it. Its `href`, `onClick` and `data-*`
+   * are kept. Put class overrides on the item, not on the link.
+   */
+  asChild?: boolean;
+  children?: ReactNode;
+}
+
+/**
+ * One nav link. Inside `AppSidebar` it follows the sidebar: icon-only with a
+ * tooltip in the rail, a 40px row in the phone Sheet, and picking it closes
+ * the Sheet after your own `onClick` runs.
+ */
+export const AppSidebarItem = forwardRef<HTMLAnchorElement, AppSidebarItemProps>(
+  ({ label, icon: Icon, active = false, asChild = false, className, onClick, children, ...props }, ref) => {
+    const { place, collapsed, onNavigate } = useAppSidebarContext();
+    // Always controlled, so the tooltip never shows (or points
+    // aria-describedby at missing content) while the sidebar is expanded.
+    const [tooltipOpen, setTooltipOpen] = useState(false);
+    const Comp = asChild ? Slot : "a";
+    const link = (
+      <Comp
+        ref={ref}
+        {...props}
+        aria-current={active ? "page" : undefined}
+        className={cn(appSidebarItemClass(active, { place, collapsed }), className)}
+        onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
+          onClick?.(event);
+          // Not gated on defaultPrevented: a router's link prevents the
+          // default itself, and the Sheet still has to close.
+          onNavigate?.();
+        }}
+      >
+        <Icon size={16} aria-hidden="true" className={cn("shrink-0", active && "text-accent-text")} />
+        <span className={collapsed ? "sr-only" : "min-w-0 truncate"}>{label}</span>
+        {/* Passed through untouched: a server component's child can be a lazy
+            reference, which Slot unwraps itself (see Button). */}
+        <Slottable>{children}</Slottable>
+      </Comp>
+    );
+    // The aside always wraps the link, so it does not remount when the rail
+    // opens or closes; the Sheet and a stand-alone item have no provider.
+    if (place !== "aside") return <li>{link}</li>;
+    return (
+      <li>
+        <Tooltip open={collapsed && tooltipOpen} onOpenChange={(open) => setTooltipOpen(collapsed && open)}>
+          <TooltipTrigger asChild>{link}</TooltipTrigger>
+          {collapsed && (
+            <TooltipContent side="right" align="center" sideOffset={12}>
+              {label}
+            </TooltipContent>
+          )}
+        </Tooltip>
+      </li>
+    );
+  },
+);
+AppSidebarItem.displayName = "AppSidebarItem";
+
+export interface AppSidebarTriggerProps
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick"> {
+  /** Called with `true`. Pass the same handler as `AppSidebar`'s. */
+  onMobileOpenChange: (open: boolean) => void;
+  /** The button's accessible name. */
+  label?: string;
+}
+
+/**
+ * The menu button for an app's header that opens the phone Sheet. Hidden at
+ * `md` and up, where the sidebar is always on screen. Focus comes back here
+ * when the Sheet closes.
+ */
+export const AppSidebarTrigger = forwardRef<HTMLButtonElement, AppSidebarTriggerProps>(
+  ({ onMobileOpenChange, label = "Open navigation", className, ...props }, ref) => (
+    <Button
+      ref={ref}
+      {...props}
+      type="button"
+      variant="ghost"
+      size="icon"
+      aria-haspopup="dialog"
+      aria-label={label}
+      data-app-sidebar-trigger=""
+      className={cn("h-10 w-10 md:hidden", className)}
+      onClick={() => onMobileOpenChange(true)}
+    >
+      <MenuIcon size={18} aria-hidden="true" />
+    </Button>
+  ),
+);
+AppSidebarTrigger.displayName = "AppSidebarTrigger";

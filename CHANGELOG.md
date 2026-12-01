@@ -8,6 +8,46 @@ Each entry corresponds to a published version. When you bump the version in
 `package.json`, add a matching `## [x.y.z]` section here — the publish workflow
 uses it as the GitHub Release notes.
 
+## [2.1.0] - 2026-12-01
+
+### Added
+
+- **`AppSidebar`, `AppSidebarGroup`, `AppSidebarItem` and `AppSidebarTrigger`**: the shared app sidebar, so every Carbon app has the same navigation instead of its own copy. It has a collapsible icon rail, a phone menu, a loading state and slots under the brand. Your app passes the links, which item is active, and the collapsed and open state.
+  - **Desktop (`md` and up):** a fixed left column, `--sidebar-width` wide, with `ProductMark` at the top and a collapse toggle at the bottom. Collapsed, it is a `--sidebar-collapsed-width` icon rail: headings become short dividers, and each item's label stays as screen-reader text and shows in a tooltip on hover and keyboard focus. `className` is merged last, so you can move it with `top-*` and `h-*` (for a banner above it).
+  - **Phone (below `md`):** a left Sheet with the same items, always expanded, with 40px rows. Put `AppSidebarTrigger` in your header to open it. Picking an item runs your `onClick` and then closes the Sheet, and so does reaching `md`. Focus goes back to the trigger when it closes.
+  - **Controlled only.** `collapsed` / `onCollapsedChange` and `mobileOpen` / `onMobileOpenChange` are required. The sidebar never reads the URL or touches `localStorage` or cookies: keeping the collapsed state, and working out which route is active, stay in your app.
+  - **Items take your router's link with `asChild`, passed empty.** The icon and label go inside it, and its `href`, `onClick` and `data-*` attributes are kept. A lazy child from a server component works too. Put class overrides on `AppSidebarItem`, not on the link.
+  - **Groups:** `heading` is optional (`""` or `null` draws no heading). A group with no items draws nothing.
+  - **Slots:** `belowBrand` (under the brand; hidden in the rail; under the Sheet's title on a phone) and `sheetOnly` (only in the Sheet). Slot content is drawn in both places while the Sheet is open, so give any ids in it `useId`.
+  - **Other props:** `brandLink` (an empty link element that makes the brand row a link), `loading` (6 skeleton rows; the nav gets `aria-busy`), `sheetClassName`, and the labels `navLabel` ("Primary navigation"), `loadingLabel` ("Loading navigation"), `collapseLabel` ("Collapse sidebar"), `expandLabel` ("Expand sidebar") and, on the trigger, `label` ("Open navigation").
+
+  With Next.js:
+
+  ```tsx
+  const [collapsed, setCollapsed] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const pathname = usePathname();
+
+  <AppSidebarTrigger onMobileOpenChange={setMobileOpen} />  {/* in your header */}
+
+  <AppSidebar
+    productName="Commissions"
+    brandLink={<Link href="/" />}
+    collapsed={collapsed}
+    onCollapsedChange={setCollapsed}
+    mobileOpen={mobileOpen}
+    onMobileOpenChange={setMobileOpen}
+  >
+    <AppSidebarGroup heading="Review">
+      <AppSidebarItem asChild label="Dashboard" icon={LayoutDashboardIcon} active={pathname === "/dashboard"}>
+        <Link href="/dashboard" />
+      </AppSidebarItem>
+    </AppSidebarGroup>
+  </AppSidebar>
+  ```
+
+  Offset your header and main area with the same tokens as before (`md:pl-[var(--sidebar-width)]`, or `--sidebar-collapsed-width` when collapsed).
+
 ## [2.0.0] - 2026-11-25
 
 ### Changed (breaking)

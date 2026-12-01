@@ -1,0 +1,243 @@
+"use client";
+
+import { forwardRef, useEffect, useRef, type ReactElement, type ReactNode } from "react";
+import { Slot, Slottable } from "@radix-ui/react-slot";
+import { cn } from "@/lib/cn";
+import { Button } from "./button";
+import { PanelLeftCloseIcon, PanelLeftIcon } from "./icons";
+import { ProductMark } from "./product-mark";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "./sheet";
+import { Skeleton } from "./skeleton";
+import { TooltipProvider } from "./tooltip";
+import { AppSidebarContext, MD_QUERY, SKELETON_ROWS } from "./app-sidebar-context";
+
+export interface AppSidebarProps {
+  /** Drawn with `ProductMark`; also the phone Sheet's title. */
+  productName: string;
+  /** The letter in the mark. Defaults to the first letter of `productName`. */
+  productInitial?: string;
+  /**
+   * Makes the brand row a link: your router's link, passed EMPTY, e.g.
+   * `<Link href="/" />`. Without it the brand is not focusable.
+   */
+  brandLink?: ReactElement;
+  /** The icon rail. Controlled only: the sidebar never stores it. */
+  collapsed: boolean;
+  onCollapsedChange: (collapsed: boolean) => void;
+  /** The phone Sheet. Controlled only; open it with `AppSidebarTrigger`. */
+  mobileOpen: boolean;
+  onMobileOpenChange: (open: boolean) => void;
+  /** Shows placeholder rows instead of the groups. */
+  loading?: boolean;
+  /** Under the brand when expanded, and under the Sheet's title. Hidden in the rail. */
+  belowBrand?: ReactNode;
+  /** Only in the phone Sheet, after `belowBrand`. */
+  sheetOnly?: ReactNode;
+  /** `AppSidebarGroup` elements. */
+  children?: ReactNode;
+  /** On the desktop aside, merged last, so `top-*` and `h-*` can offset it. */
+  className?: string;
+  /** On the phone Sheet's panel, merged last. */
+  sheetClassName?: string;
+  navLabel?: string;
+  loadingLabel?: string;
+  collapseLabel?: string;
+  expandLabel?: string;
+}
+
+const focusRing = "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent/50";
+
+function BrandRow({
+  name,
+  initial,
+  link,
+  compact,
+}: {
+  name: string;
+  initial?: string;
+  link?: ReactElement;
+  compact: boolean;
+}): ReactElement {
+  const className = cn(
+    "flex h-[var(--header-height)] shrink-0 items-center overflow-hidden whitespace-nowrap border-b border-border-subtle px-4",
+    compact && "justify-center px-0",
+  );
+  const mark = <ProductMark name={name} initial={initial} compact={compact} />;
+  if (!link) return <div className={className}>{mark}</div>;
+  return (
+    <Slot className={cn(className, focusRing)}>
+      {mark}
+      <Slottable>{link}</Slottable>
+    </Slot>
+  );
+}
+
+function NavBody({
+  label,
+  loading,
+  loadingLabel,
+  inSheet,
+  children,
+}: {
+  label: string;
+  loading: boolean;
+  loadingLabel: string;
+  inSheet: boolean;
+  children?: ReactNode;
+}): ReactElement {
+  return (
+    <nav
+      aria-label={label}
+      aria-busy={loading || undefined}
+      className="min-h-0 flex-1 overflow-y-auto px-2 py-3"
+    >
+      {loading ? (
+        <div role="status" aria-label={loadingLabel} className="space-y-2">
+          {Array.from({ length: SKELETON_ROWS }, (_, i) => (
+            <Skeleton key={i} aria-hidden="true" className={cn("w-full", inSheet ? "h-10" : "h-7")} />
+          ))}
+        </div>
+      ) : (
+        children
+      )}
+    </nav>
+  );
+}
+
+/**
+ * The Carbon app sidebar: a fixed left column at `md` and up that collapses to
+ * an icon rail, and a left Sheet below `md` with the same items. The app owns
+ * the links, which item is active, and both open states; the sidebar reads no
+ * URL and stores nothing.
+ */
+export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
+  (
+    {
+      productName,
+      productInitial,
+      brandLink,
+      collapsed,
+      onCollapsedChange,
+      mobileOpen,
+      onMobileOpenChange,
+      loading = false,
+      belowBrand,
+      sheetOnly,
+      children,
+      className,
+      sheetClassName,
+      navLabel = "Primary navigation",
+      loadingLabel = "Loading navigation",
+      collapseLabel = "Collapse sidebar",
+      expandLabel = "Expand sidebar",
+    },
+    ref,
+  ) => {
+    // The latest handler, so an inline function does not re-subscribe the
+    // breakpoint listener on every render.
+    const onMobileOpenChangeRef = useRef(onMobileOpenChange);
+    useEffect(() => {
+      onMobileOpenChangeRef.current = onMobileOpenChange;
+    });
+
+    // Close the Sheet once the viewport reaches `md`, so no focus trap is left
+    // over a desktop layout.
+    useEffect(() => {
+      if (!mobileOpen || typeof window.matchMedia !== "function") return;
+      const query = window.matchMedia(MD_QUERY);
+      if (query.matches) {
+        onMobileOpenChangeRef.current(false);
+        return;
+      }
+      const onChange = (event: MediaQueryListEvent) => {
+        if (event.matches) onMobileOpenChangeRef.current(false);
+      };
+      query.addEventListener("change", onChange);
+      return () => query.removeEventListener("change", onChange);
+    }, [mobileOpen]);
+
+    // Radix returns focus only to its own Dialog.Trigger, and ours sits in the
+    // app's header outside the Sheet. So remember what had focus on open, and
+    // fall back to the trigger when that was nothing (a tap in Safari).
+    const returnFocusRef = useRef<HTMLElement | null>(null);
+    const returnFocus = (event: Event) => {
+      event.preventDefault();
+      const saved = returnFocusRef.current;
+      returnFocusRef.current = null;
+      if (saved && saved !== document.body && saved.isConnected) {
+        saved.focus();
+        return;
+      }
+      // focus() does nothing on a hidden trigger, so this lands on the visible one.
+      for (const trigger of document.querySelectorAll<HTMLElement>("[data-app-sidebar-trigger]")) {
+        trigger.focus();
+        if (document.activeElement === trigger) return;
+      }
+    };
+
+    const closeSheet = () => onMobileOpenChange(false);
+
+    return (
+      <>
+        <aside
+          ref={ref}
+          className={cn(
+            "fixed left-0 top-0 z-30 hidden h-dvh flex-col overflow-hidden border-r border-border-subtle bg-surface transition-[width] duration-200 ease-in-out motion-reduce:transition-none md:flex",
+            collapsed ? "w-[var(--sidebar-collapsed-width)]" : "w-[var(--sidebar-width)]",
+            className,
+          )}
+        >
+          <TooltipProvider delayDuration={400}>
+            <BrandRow name={productName} initial={productInitial} link={brandLink} compact={collapsed} />
+            {belowBrand && !collapsed ? (
+              <div className="shrink-0 border-b border-border-subtle px-3 py-2">{belowBrand}</div>
+            ) : null}
+            <AppSidebarContext.Provider value={{ place: "aside", collapsed }}>
+              <NavBody label={navLabel} loading={loading} loadingLabel={loadingLabel} inSheet={false}>
+                {children}
+              </NavBody>
+            </AppSidebarContext.Provider>
+            <Button
+              type="button"
+              variant="ghost"
+              aria-label={collapsed ? expandLabel : collapseLabel}
+              onClick={() => onCollapsedChange(!collapsed)}
+              className="h-10 w-full shrink-0 rounded-none border-t border-border-subtle text-text-muted hover:text-text-primary focus-visible:ring-inset"
+            >
+              {collapsed ? (
+                <PanelLeftIcon size={16} aria-hidden="true" />
+              ) : (
+                <PanelLeftCloseIcon size={16} aria-hidden="true" />
+              )}
+            </Button>
+          </TooltipProvider>
+        </aside>
+        <Sheet open={mobileOpen} onOpenChange={onMobileOpenChange}>
+          <SheetContent
+            side="left"
+            aria-describedby={undefined}
+            className={cn("w-72 max-w-[85vw] md:hidden", sheetClassName)}
+            onOpenAutoFocus={() => {
+              returnFocusRef.current = document.activeElement as HTMLElement | null;
+            }}
+            onCloseAutoFocus={returnFocus}
+          >
+            <SheetHeader className="pl-4 pr-12">
+              <SheetTitle className="font-normal">
+                <ProductMark name={productName} initial={productInitial} />
+              </SheetTitle>
+            </SheetHeader>
+            {belowBrand ? <div className="border-b border-border px-3 py-2">{belowBrand}</div> : null}
+            {sheetOnly ? <div className="border-b border-border px-3 py-2">{sheetOnly}</div> : null}
+            <AppSidebarContext.Provider value={{ place: "sheet", collapsed: false, onNavigate: closeSheet }}>
+              <NavBody label={navLabel} loading={loading} loadingLabel={loadingLabel} inSheet>
+                {children}
+              </NavBody>
+            </AppSidebarContext.Provider>
+          </SheetContent>
+        </Sheet>
+      </>
+    );
+  },
+);
+AppSidebar.displayName = "AppSidebar";
