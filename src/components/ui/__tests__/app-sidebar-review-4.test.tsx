@@ -265,3 +265,22 @@ describe("AppSidebar seventh review follow-ups", () => {
     expect(screen.getByRole("button", { name: "Expand sidebar" })).toHaveFocus();
   });
 });
+
+describe("AppSidebar eighth review follow-ups", () => {
+  it("renders an item outside a group as just its link, with no stray list item", () => {
+    const { container } = render(<AppSidebarItem href="/x" label="X" icon={UsersIcon} />);
+    expect(container.querySelector("li")).toBeNull();
+    expect(screen.getByRole("link", { name: "X" })).toBeInTheDocument();
+  });
+
+  it("runs an onClick passed to the trigger, which can cancel opening", async () => {
+    const onMobileOpenChange = vi.fn();
+    const { rerender } = render(<AppSidebarTrigger onMobileOpenChange={onMobileOpenChange} onClick={() => {}} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Open navigation" }));
+    expect(onMobileOpenChange).toHaveBeenCalledWith(true);
+    onMobileOpenChange.mockClear();
+    rerender(<AppSidebarTrigger onMobileOpenChange={onMobileOpenChange} onClick={(e) => e.preventDefault()} />);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Open navigation" }));
+    expect(onMobileOpenChange).not.toHaveBeenCalled();
+  });
+});

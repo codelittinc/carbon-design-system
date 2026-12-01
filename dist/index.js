@@ -2,7 +2,7 @@
 import { clsx } from 'clsx';
 import { twMerge } from 'tailwind-merge';
 import * as React2 from 'react';
-import { forwardRef, createContext, useRef, useSyncExternalStore, useCallback, useState, useMemo, useImperativeHandle, useEffect, useContext, useLayoutEffect, Children, useId, Fragment as Fragment$1, isValidElement, cloneElement } from 'react';
+import { forwardRef, createContext, useRef, useSyncExternalStore, useCallback, useState, useMemo, useContext, useImperativeHandle, useEffect, useLayoutEffect, Children, useId, Fragment as Fragment$1, isValidElement, cloneElement } from 'react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import { Slot, Slottable } from '@radix-ui/react-slot';
 import { cva } from 'class-variance-authority';
@@ -2123,7 +2123,7 @@ var AppSidebar = forwardRef(
                   className: cn("inline-flex rounded-md", focusRing),
                   onClick: (event) => {
                     const blank = event.currentTarget.target === "_blank";
-                    if (!isNewTabClick(event) && !blank) closeSheet();
+                    if (!event.defaultPrevented && !isNewTabClick(event) && !blank) closeSheet();
                   },
                   children: [
                     /* @__PURE__ */ jsx(ProductMark, { name: productName, initial: productInitial }),
@@ -2148,6 +2148,7 @@ function hasItems(children) {
     return isValidElement(child) && child.type === Fragment$1 ? hasItems(child.props.children) : true;
   });
 }
+var InGroup = createContext(false);
 function AppSidebarGroup({
   heading,
   children,
@@ -2161,12 +2162,13 @@ function AppSidebarGroup({
       /* @__PURE__ */ jsx("p", { id: headingId, className: collapsed ? "sr-only" : appSidebarHeadingClass, children: heading }),
       collapsed && /* @__PURE__ */ jsx("div", { "aria-hidden": "true", className: "mx-auto mb-1 h-px w-6 bg-border" })
     ] }) : null,
-    /* @__PURE__ */ jsx("ul", { "aria-labelledby": heading ? headingId : void 0, className: "space-y-0.5", children })
+    /* @__PURE__ */ jsx("ul", { "aria-labelledby": heading ? headingId : void 0, className: "space-y-0.5", children: /* @__PURE__ */ jsx(InGroup.Provider, { value: true, children }) })
   ] });
 }
 var AppSidebarItem = forwardRef(
   ({ label, icon: Icon2, active = false, asChild = false, className, onClick, children, ...props }, ref) => {
     const { place, collapsed, onNavigate } = useAppSidebarContext();
+    const inGroup = useContext(InGroup);
     const [tooltipOpen, setTooltipOpen] = useState(false);
     if (!collapsed && tooltipOpen) setTooltipOpen(false);
     const Comp = asChild ? Slot : "a";
@@ -2180,7 +2182,7 @@ var AppSidebarItem = forwardRef(
         onClick: (event) => {
           onClick?.(event);
           const blank = event.currentTarget.target === "_blank";
-          if (!isNewTabClick(event) && !blank) onNavigate?.();
+          if (!event.defaultPrevented && !isNewTabClick(event) && !blank) onNavigate?.();
         },
         children: [
           /* @__PURE__ */ jsx(Icon2, { size: 16, "aria-hidden": "true", className: cn("shrink-0", active && "text-accent-text") }),
@@ -2189,16 +2191,17 @@ var AppSidebarItem = forwardRef(
         ]
       }
     );
-    if (place !== "aside") return /* @__PURE__ */ jsx("li", { children: link });
-    return /* @__PURE__ */ jsx("li", { children: /* @__PURE__ */ jsxs(Tooltip, { open: collapsed && tooltipOpen, onOpenChange: (open) => setTooltipOpen(collapsed && open), children: [
+    if (place !== "aside") return inGroup ? /* @__PURE__ */ jsx("li", { children: link }) : link;
+    const wrapped = /* @__PURE__ */ jsxs(Tooltip, { open: collapsed && tooltipOpen, onOpenChange: (open) => setTooltipOpen(collapsed && open), children: [
       /* @__PURE__ */ jsx(TooltipTrigger, { asChild: true, children: link }),
       collapsed && /* @__PURE__ */ jsx(TooltipContent, { side: "right", align: "center", sideOffset: 12, children: label })
-    ] }) });
+    ] });
+    return inGroup ? /* @__PURE__ */ jsx("li", { children: wrapped }) : wrapped;
   }
 );
 AppSidebarItem.displayName = "AppSidebarItem";
 var AppSidebarTrigger = forwardRef(
-  ({ onMobileOpenChange, label = "Open navigation", mobileOpen, className, ...props }, ref) => /* @__PURE__ */ jsx(
+  ({ onMobileOpenChange, label = "Open navigation", mobileOpen, className, onClick, ...props }, ref) => /* @__PURE__ */ jsx(
     Button,
     {
       ref,
@@ -2211,7 +2214,10 @@ var AppSidebarTrigger = forwardRef(
       "aria-label": label,
       "data-app-sidebar-trigger": "",
       className: cn("h-10 w-10 md:hidden", className),
-      onClick: () => onMobileOpenChange(true),
+      onClick: (event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) onMobileOpenChange(true);
+      },
       children: /* @__PURE__ */ jsx(Menu, { size: 18, "aria-hidden": "true" })
     }
   )

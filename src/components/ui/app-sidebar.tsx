@@ -342,7 +342,7 @@ export const AppSidebar = forwardRef<HTMLElement, AppSidebarProps>(
                     className={cn("inline-flex rounded-md", focusRing)}
                     onClick={(event: React.MouseEvent) => {
                       const blank = (event.currentTarget as HTMLAnchorElement).target === "_blank";
-                      if (!isNewTabClick(event) && !blank) closeSheet();
+                      if (!event.defaultPrevented && !isNewTabClick(event) && !blank) closeSheet();
                     }}
                   >
                     <ProductMark name={productName} initial={productInitial} />

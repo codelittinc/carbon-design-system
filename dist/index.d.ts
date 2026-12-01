@@ -527,11 +527,6 @@ interface AppSidebarGroupProps {
     children?: ReactNode;
     className?: string;
 }
-/**
- * One list of items, with an optional heading. In the icon rail the heading
- * becomes a short divider and stays as screen-reader text, so the list keeps
- * its name.
- */
 declare function AppSidebarGroup({ heading, children, className, }: AppSidebarGroupProps): ReactElement | null;
 interface AppSidebarItemProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "children"> {
     /** The visible text; in the icon rail, the screen-reader text and the tooltip. */
@@ -554,7 +549,7 @@ interface AppSidebarItemProps extends Omit<AnchorHTMLAttributes<HTMLAnchorElemen
  * the Sheet after your own `onClick` runs.
  */
 declare const AppSidebarItem: react.ForwardRefExoticComponent<AppSidebarItemProps & react.RefAttributes<HTMLAnchorElement>>;
-interface AppSidebarTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick"> {
+interface AppSidebarTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
     /** Called with `true`. Pass the same handler as `AppSidebar`'s. */
     onMobileOpenChange: (open: boolean) => void;
     /** The button's accessible name. */

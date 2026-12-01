@@ -2,9 +2,11 @@
 
 import {
   Children,
+  createContext,
   Fragment,
   forwardRef,
   isValidElement,
+  useContext,
   useId,
   useState,
   type AnchorHTMLAttributes,
@@ -58,6 +60,9 @@ function hasItems(children: ReactNode): boolean {
  * becomes a short divider and stays as screen-reader text, so the list keeps
  * its name.
  */
+/** Set by a group's list, so an item knows whether it can be an <li>. */
+const InGroup = createContext(false);
+
 export function AppSidebarGroup({
   heading,
   children,
@@ -77,7 +82,7 @@ export function AppSidebarGroup({
         </>
       ) : null}
       <ul aria-labelledby={heading ? headingId : undefined} className="space-y-0.5">
-        {children}
+        <InGroup.Provider value>{children}</InGroup.Provider>
       </ul>
     </div>
   );
@@ -107,6 +112,7 @@ export interface AppSidebarItemProps extends Omit<AnchorHTMLAttributes<HTMLAncho
 export const AppSidebarItem = forwardRef<HTMLAnchorElement, AppSidebarItemProps>(
   ({ label, icon: Icon, active = false, asChild = false, className, onClick, children, ...props }, ref) => {
     const { place, collapsed, onNavigate } = useAppSidebarContext();
+    const inGroup = useContext(InGroup);
     // Always controlled, so the tooltip never shows (or points
     // aria-describedby at missing content) while the sidebar is expanded.
     const [tooltipOpen, setTooltipOpen] = useState(false);
@@ -122,12 +128,13 @@ export const AppSidebarItem = forwardRef<HTMLAnchorElement, AppSidebarItemProps>
         className={cn(appSidebarItemClass(active, { place, collapsed }), className)}
         onClick={(event: React.MouseEvent<HTMLAnchorElement>) => {
           onClick?.(event);
-          // Not gated on defaultPrevented: a router's link prevents the
-          // default itself, and the Sheet still has to close. A modified or
-          // non-primary click opens a new tab or window, so the page stays.
-          // A target="_blank" link leaves this page as it is, too.
+          // The page stays, so the Sheet does too, when the app cancelled the
+          // click (an unsaved-changes guard), on a modified or non-primary click
+          // (a new tab), and for a target="_blank" link. A router's own
+          // preventDefault comes after this handler (Slot hands it to the
+          // router's link as its onClick), so a normal pick still closes it.
           const blank = (event.currentTarget as HTMLAnchorElement).target === "_blank";
-          if (!isNewTabClick(event) && !blank) onNavigate?.();
+          if (!event.defaultPrevented && !isNewTabClick(event) && !blank) onNavigate?.();
         }}
       >
         <Icon size={16} aria-hidden="true" className={cn("shrink-0", active && "text-accent-text")} />
@@ -141,9 +148,9 @@ export const AppSidebarItem = forwardRef<HTMLAnchorElement, AppSidebarItemProps>
     );
     // The aside always wraps the link, so it does not remount when the rail
     // opens or closes; the Sheet and a stand-alone item have no provider.
-    if (place !== "aside") return <li>{link}</li>;
-    return (
-      <li>
+    // A list item only inside a group's list; on its own it is just the link.
+    if (place !== "aside") return inGroup ? <li>{link}</li> : link;
+    const wrapped = (
         <Tooltip open={collapsed && tooltipOpen} onOpenChange={(open) => setTooltipOpen(collapsed && open)}>
           {/* Radix also describes the link by the open tooltip, so a screen
               reader can hear the label twice in the rail. Radix always adds it;
@@ -155,14 +162,13 @@ export const AppSidebarItem = forwardRef<HTMLAnchorElement, AppSidebarItemProps>
             </TooltipContent>
           )}
         </Tooltip>
-      </li>
     );
+    return inGroup ? <li>{wrapped}</li> : wrapped;
   },
 );
 AppSidebarItem.displayName = "AppSidebarItem";
 
-export interface AppSidebarTriggerProps
-  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children" | "onClick"> {
+export interface AppSidebarTriggerProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> {
   /** Called with `true`. Pass the same handler as `AppSidebar`'s. */
   onMobileOpenChange: (open: boolean) => void;
   /** The button's accessible name. */
@@ -177,7 +183,7 @@ export interface AppSidebarTriggerProps
  * when the Sheet closes.
  */
 export const AppSidebarTrigger = forwardRef<HTMLButtonElement, AppSidebarTriggerProps>(
-  ({ onMobileOpenChange, label = "Open navigation", mobileOpen, className, ...props }, ref) => (
+  ({ onMobileOpenChange, label = "Open navigation", mobileOpen, className, onClick, ...props }, ref) => (
     <Button
       ref={ref}
       {...props}
@@ -189,7 +195,11 @@ export const AppSidebarTrigger = forwardRef<HTMLButtonElement, AppSidebarTrigger
       aria-label={label}
       data-app-sidebar-trigger=""
       className={cn("h-10 w-10 md:hidden", className)}
-      onClick={() => onMobileOpenChange(true)}
+      onClick={(event) => {
+        // A wrapper's handler (a Tooltip's, analytics) runs too; it can cancel.
+        onClick?.(event);
+        if (!event.defaultPrevented) onMobileOpenChange(true);
+      }}
     >
       <MenuIcon size={18} aria-hidden="true" />
     </Button>

@@ -139,15 +139,53 @@ describe("AppSidebar phone Sheet", () => {
     for (const row of rows) expect(row).toHaveClass("h-10");
   });
 
-  it("closes after the app's onClick runs, even when it prevents the default (21)", async () => {
+  it("closes after the app's onClick runs (21)", async () => {
     const onOpenChange = vi.fn();
-    const onPeopleClick = vi.fn((e: React.MouseEvent) => e.preventDefault());
+    const onPeopleClick = vi.fn();
     render(<Phone initialOpen onOpenChange={onOpenChange} onPeopleClick={onPeopleClick} />);
     await userEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "People" }));
     expect(onPeopleClick).toHaveBeenCalledTimes(1);
     expect(onOpenChange).toHaveBeenCalledWith(false);
     expect(onPeopleClick.mock.invocationCallOrder[0]).toBeLessThan(onOpenChange.mock.invocationCallOrder[0]);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("stays open when the app cancels the click, as an unsaved-changes guard does (21)", async () => {
+    const onOpenChange = vi.fn();
+    const onPeopleClick = vi.fn((e: React.MouseEvent) => e.preventDefault());
+    render(<Phone initialOpen onOpenChange={onOpenChange} onPeopleClick={onPeopleClick} />);
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "People" }));
+    expect(onPeopleClick).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).not.toHaveBeenCalledWith(false);
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+  });
+
+  it("closes for a router link that prevents the default after calling onClick, as Next's Link does (21)", async () => {
+    // Slot hands the merged handler to the link as its onClick; a router link
+    // calls that first and only then prevents the default for client routing.
+    function RouterLink({ onClick, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+      return (
+        <a
+          {...props}
+          onClick={(e) => {
+            onClick?.(e);
+            if (!e.defaultPrevented) e.preventDefault();
+          }}
+        />
+      );
+    }
+    const onOpenChange = vi.fn();
+    render(
+      <AppSidebar productName="B" collapsed={false} onCollapsedChange={() => {}} mobileOpen onMobileOpenChange={onOpenChange}>
+        <AppSidebarGroup>
+          <AppSidebarItem asChild label="People" icon={UsersIcon}>
+            <RouterLink href="/people" />
+          </AppSidebarItem>
+        </AppSidebarGroup>
+      </AppSidebar>,
+    );
+    await userEvent.click(within(screen.getByRole("dialog")).getByRole("link", { name: "People" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
   it("closes when the viewport reaches md, with one width listener (22)", async () => {
