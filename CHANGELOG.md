@@ -8,6 +8,20 @@ Each entry corresponds to a published version. When you bump the version in
 `package.json`, add a matching `## [x.y.z]` section here — the publish workflow
 uses it as the GitHub Release notes.
 
+## [2.3.0] - 2026-12-02
+
+### Added
+
+- **`AccountMenu`, `AccountMenuItem`, `AccountMenuThemeItem` and `AccountMenuSeparator`**: the signed-in person's `Avatar` in an app header, with their account menu under it, so apps stop building their own (Backstage's `HoverDropdown`, Hirelitt's profile menu).
+  - The menu shows the person's name and email at the top, then the rows you pass. It opens on hover, on keyboard focus, and on Space or ArrowDown, which also move focus to its first row. Escape closes it and puts focus back on the avatar. It closes once the pointer has left both the avatar and the menu (after 150ms, so the gap between them is safe), on a click outside, when focus leaves it, and when a row is picked.
+  - Props: `name`, `email`, `src` (as on `Avatar`), `link`, `active`, `showName`, `align` (`end` by default) and `className`. The avatar's accessible name is "Account: <name or email>".
+  - `link` takes your router's link, passed empty (`link={<Link href="/profile" />}`): the avatar becomes that link, so a click or Enter goes to the account page. Without it the avatar is a button that a click or tap opens the menu with. A click never closes the menu, since with a mouse the hover has already opened it. On a touch screen a `link` avatar follows the link, so keep everything the menu offers on that page too.
+  - `active` marks the account page with the accent ring. `showName` puts the name beside the avatar from `sm` up.
+  - `AccountMenuItem` is a button, or with `asChild` your link. Picking it runs your `onClick` and closes the menu, unless your `onClick` calls `preventDefault()`. Mark the current page with `aria-current="page"`.
+  - `AccountMenuThemeItem` is the light/dark switch as a row ("Light mode" while dark, "Dark mode" while light), in place of a `ThemeToggle` in the header. It leaves the menu open. Needs `ThemeProvider`.
+  - The menu is drawn in place rather than in a portal, so Tab goes from the avatar straight into it. Keep the header around it free of `overflow-hidden`.
+- The README's account-menu recipe now uses `AccountMenu`.
+
 ## [2.2.0] - 2026-12-01
 
 ### Added
