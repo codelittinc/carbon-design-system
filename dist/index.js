@@ -4614,8 +4614,9 @@ var AccountMenuItem = forwardRef(
         ...asChild ? {} : { type: "button" },
         className: cn(itemClass, className),
         onClick: (e) => {
+          const preventedBefore = e.defaultPrevented;
           onClick?.(e);
-          if (!e.defaultPrevented) menu?.close();
+          if (preventedBefore || !e.defaultPrevented) menu?.close();
         },
         ...props
       }

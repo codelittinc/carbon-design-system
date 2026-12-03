@@ -146,6 +146,23 @@ describe("AccountMenu", () => {
     expect(menu()).not.toBeNull();
   });
 
+  it("closes after a router link row, which prevents default to navigate itself", () => {
+    const navigate = vi.fn((e: React.MouseEvent) => e.preventDefault());
+    render(
+      <AccountMenu name="Kaio Magalhaes">
+        <AccountMenuItem asChild>
+          <a href="/profile" onClick={navigate}>
+            Profile
+          </a>
+        </AccountMenuItem>
+      </AccountMenu>,
+    );
+    fireEvent.click(trigger());
+    fireEvent.click(screen.getByRole("link", { name: "Profile" }));
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(menu()).toBeNull();
+  });
+
   it("keeps a link row a link, with the row's classes", () => {
     renderMenu();
     fireEvent.click(trigger());

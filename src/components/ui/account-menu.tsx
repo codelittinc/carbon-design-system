@@ -266,8 +266,12 @@ export const AccountMenuItem = forwardRef<HTMLButtonElement, AccountMenuItemProp
         {...(asChild ? {} : { type: "button" as const })}
         className={cn(itemClass, className)}
         onClick={(e: React.MouseEvent<HTMLButtonElement>) => {
+          // With asChild the link's own handler runs first, and a router link
+          // prevents default to navigate client-side: only a preventDefault
+          // from this row's onClick keeps the menu open.
+          const preventedBefore = e.defaultPrevented;
           onClick?.(e);
-          if (!e.defaultPrevented) menu?.close();
+          if (preventedBefore || !e.defaultPrevented) menu?.close();
         }}
         {...props}
       />
