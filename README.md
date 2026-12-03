@@ -149,7 +149,7 @@ Identity: Avatar (a person) · Monogram (a third-party tool or a non-app record)
 Forms: Button · Input · Textarea · Checkbox · Switch · Select · MoneyInput · SearchSelect · AddressAutocomplete
 Overlays: Dialog · AlertDialog · DropdownMenu · Sheet · Popover · Tooltip · CommandPalette · Toast · FileViewer
 Data display: Badge · StatusBadge · DataTable · Tabs · Progress · Skeleton · Separator · ScrollArea · EmptyState · PageHeader · Card / CardHeader · Swatch
-Navigation: Breadcrumb · Pagination · TextLink · AppLauncher · AppSidebar
+Navigation: Breadcrumb · Pagination · TextLink · AppLauncher · AppSidebar · AccountMenu
 Confirmation: `useConfirm()` + `ConfirmProvider` (an `AlertDialog` that resolves to the answer)
 
 ### Icons
@@ -179,20 +179,29 @@ importing `lucide-react` in the app.
 Never add `rounded-full` to a Monogram to make it a person.
 
 An Avatar is decorative and hidden from screen readers. Show the name beside it, or put it in the
-label of the `Button` around it. For an account menu:
+label of the `Button` around it. For the account menu in an app header, use `AccountMenu`, which
+draws the Avatar and opens on hover and keyboard focus:
 
 ```tsx
-import { Avatar, Button, DropdownMenu, DropdownMenuTrigger } from "@codelittinc/carbon-design-system";
+import {
+  AccountMenu, AccountMenuItem, AccountMenuSeparator, AccountMenuThemeItem,
+} from "@codelittinc/carbon-design-system";
 
-<DropdownMenu>
-  <DropdownMenuTrigger asChild>
-    <Button variant="ghost" size="icon" className="rounded-full" aria-label={`Account: ${email}`}>
-      <Avatar name={name} email={email} src={imageUrl} size="xs" />
-    </Button>
-  </DropdownMenuTrigger>
-  {/* DropdownMenuContent … */}
-</DropdownMenu>
+<AccountMenu name={name} email={email} src={imageUrl}
+  link={<Link href="/profile" />} active={pathname === "/profile"}>
+  <AccountMenuItem asChild><Link href="/profile">Profile</Link></AccountMenuItem>
+  <AccountMenuThemeItem />
+  <AccountMenuSeparator />
+  <AccountMenuItem onClick={signOut}>Sign out</AccountMenuItem>
+</AccountMenu>
 ```
+
+`link` (your router's link, passed empty) makes the avatar a link to the account page: a click
+follows it, and hover, focus, Space or ArrowDown open the menu. Leave it out and a click opens the
+menu. `AccountMenuThemeItem` replaces a `ThemeToggle` in the header. `showName` puts the name beside
+the avatar. For a menu that opens only on click, the `DropdownMenu` recipe still works: put
+`<Avatar size="xs" … />` in a `<Button variant="ghost" size="icon" className="rounded-full"
+aria-label={`Account: ${email}`}>` as its trigger.
 
 While "viewing as" someone, pass `src={null}` and `className="ring-2 ring-info"`. The ring is color
 only, so put "viewing as" in the label too (`aria-label="Account: x, viewing as y"`), not only in the

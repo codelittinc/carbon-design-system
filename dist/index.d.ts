@@ -1325,6 +1325,78 @@ interface ProductMarkProps {
  */
 declare function ProductMark({ name, initial, compact, className, }: ProductMarkProps): ReactElement;
 
+interface AccountMenuProps {
+    /** The signed-in person's name: the avatar's initials, the menu's heading and its label. */
+    name?: string | null;
+    /** Shown under the name in the menu, and used for the initials when there is no name. */
+    email?: string | null;
+    /** Their photo. While it is missing, loading or broken, the initials show. */
+    src?: string | null;
+    /**
+     * The account page: your router's link, passed empty, as
+     * `link={<Link href="/profile" />}`. The avatar becomes that link, so a
+     * click or Enter goes there, and hover, keyboard focus, Space or ArrowDown
+     * open the menu. On a touch screen there is no hover: a tap follows the
+     * link, so put everything the menu offers on that page too. Without `link`,
+     * the avatar is a button and a click or tap opens the menu.
+     */
+    link?: ReactElement;
+    /** The account page is showing: the avatar gets the accent ring. */
+    active?: boolean;
+    /** The name beside the avatar, from `sm` up. Off by default: just the avatar. */
+    showName?: boolean;
+    /** Which edge of the avatar the menu lines up with. `end` (the default) suits a header's right corner. */
+    align?: "start" | "end";
+    /** The menu's rows: `AccountMenuItem`, `AccountMenuThemeItem`, `AccountMenuSeparator`. */
+    children: ReactNode;
+    className?: string;
+}
+/**
+ * The signed-in person's avatar in an app header, with their account menu:
+ * their name and email at the top, then the rows you pass (Profile, the theme,
+ * Sign out). It opens on hover, on keyboard focus, and on Space or ArrowDown,
+ * which also move focus into it; Escape closes it and returns focus to the
+ * avatar. It closes when the pointer has left both the avatar and the menu,
+ * on a click outside, when focus leaves it, and when a row is picked.
+ *
+ * ```tsx
+ * <AccountMenu name={user.name} email={user.email} src={user.image}
+ *   link={<Link href="/profile" />} active={pathname === "/profile"}>
+ *   <AccountMenuItem asChild><Link href="/profile">Profile</Link></AccountMenuItem>
+ *   <AccountMenuThemeItem />
+ *   <AccountMenuSeparator />
+ *   <AccountMenuItem onClick={signOut}>Sign out</AccountMenuItem>
+ * </AccountMenu>
+ * ```
+ *
+ * The menu is drawn in place, not in a portal, so tabbing from the avatar
+ * goes straight into it. Keep the header around it free of `overflow-hidden`.
+ */
+declare function AccountMenu({ name, email, src, link, active, showName, align, children, className, }: AccountMenuProps): ReactElement;
+interface AccountMenuItemProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+    /** Draw your router's link instead of a button: `<AccountMenuItem asChild><Link href="/profile">Profile</Link></AccountMenuItem>`. */
+    asChild?: boolean;
+}
+/**
+ * One row of the `AccountMenu`: a button, or with `asChild` your link. Picking
+ * it closes the menu, unless your `onClick` calls `preventDefault()`. Mark the
+ * page being shown with `aria-current="page"` on the link.
+ */
+declare const AccountMenuItem: react.ForwardRefExoticComponent<AccountMenuItemProps & react.RefAttributes<HTMLButtonElement>>;
+/**
+ * The light/dark switch as an `AccountMenu` row, for the `ThemeToggle` that
+ * would otherwise sit in the header. It says what a click does ("Light mode"
+ * while dark) and leaves the menu open, so the change can be seen. Needs
+ * `ThemeProvider`.
+ */
+declare function AccountMenuThemeItem({ className }: {
+    className?: string;
+}): ReactElement;
+/** A rule between groups of `AccountMenu` rows. */
+declare function AccountMenuSeparator({ className }: {
+    className?: string;
+}): ReactElement;
+
 declare const sizeClasses$1: {
     readonly xs: "size-7 text-xs";
     readonly sm: "size-8 text-xs";
@@ -3047,5 +3119,5 @@ interface SignOutPageProps {
 /** Shared authentication presentation; never ends a session on render or mount. */
 declare function SignOutPage({ appName, onSignOut, onSignIn, onCancel, status, error, copy, supportHref, showThemeToggle, children, className, }: SignOutPageProps): react.JSX.Element;
 
-export { AccountCombobox, AddressAutocomplete$1 as AddressAutocomplete, AddressAutocomplete as AddressCombobox, Alert, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, AppLauncher, AppSidebar, AppSidebarGroup, AppSidebarItem, AppSidebarTrigger, Avatar, Badge, BarChart, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, CHART_GRID_COLOR, CHART_LABEL_STYLE, CHART_NEUTRAL_COLOR, CHART_SERIES_LIMIT, CHART_TICK_CATEGORY, CHART_TICK_VALUE, Card, CardHeader, CategoryChip, ChartCard, ChartDataTable, ChartEmpty, ChartLegend, ChartSkeleton, ChartSliceTooltipContent, ChartTooltipContent, Checkbox, CheckboxGroup, CommandGroup, CommandItem, CommandPalette, ConfirmProvider, DataTable, DateRangePicker, DayRangePicker, DefinitionItem, DefinitionList, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DonutChart, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, EMPTY_POSTAL_ADDRESS, EmptyState, EventCalendar, FileInput, FileViewer, FileViewerPanel, FilterBar, FormField, HoverCard, HoverCardContent, HoverCardTrigger, Input, Label, LineChart, Money, MoneyInput, Monogram, MonthCalendar, MultiSelect, MultiStatusFilter, PageHeader, Pagination, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductMark, Progress, RadioGroup, RadioGroupItem, RichTextEditor, RichTextFormatting, RichTextView, ScrollArea, SearchSelect, SegmentedControl, Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, SignInPage, SignOutPage, Skeleton, Spinner, StatCard, StatusBadge, StatusIndicator, StructuredAddressInput, Swatch, Switch, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TextLink, Textarea, Theme, ThemeProvider, ThemeToggle, TimesheetTable, ToastProvider, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, VideoViewer, WEEKDAY_LABELS, addDays, alertVariants, badgeVariants, buttonVariants, capSeries, cardVariants, compareMonths, createDefaultApi, createSegmentTracker, dateKey, daysInMonth, formatCalendarDate, formatChartValue, formatDateKey, isPostalAddressDraftComplete, isWeekend, monthLabel, monthOfKey, monthWeeks, nextDayRange, parseDateKey, parseGooglePlaceAddress, postalAddressFromDraft, postalAddressToDraft, resolveSeriesColors, seriesColor, shiftMonth, startOfWeek, toast, todayIn, useConfirm, useTheme, useToast, weekdayOf };
-export type { AccountOption, AddressComboboxProps, AddressComboboxStatus, AddressSuggestion, AddressSuggestionProvider, AppLauncherApp, AppLauncherLogos, AppLauncherProps, AppLauncherSection, AppSidebarGroupProps, AppSidebarIcon, AppSidebarItemProps, AppSidebarProps, AppSidebarTriggerProps, AvatarProps, BarChartProps, BreadcrumbLinkProps, CalendarDate, CardHeaderProps, CategoryChipProps, CategoryChipSegment, ChartCardProps, ChartDataTableProps, ChartDatum, ChartLegendItem, ChartLegendProps, ChartSeries, ChartStateProps, ChartTooltipContentProps, ChartTooltipContext, ChartTooltipEntry, ChartTooltipRenderer, ChartValueFormatter, CheckboxGroupOption, CheckboxGroupProps, ColumnDef, CommandFilter, ConfirmOptions, DataTableColumnMeta, DataTableFeatures, DayRange, DayRangePickerProps, DonutChartDatum, DonutChartProps, DonutTooltipContext, EventCalendarProps, ExpectedHoursResponse, FileInputProps, FileViewerFallback, FileViewerFallbackContent, FileViewerFallbackReason, FileViewerFallbackRequest, FileViewerPanelProps, FileViewerProps, HoverCardProps, LineChartProps, MonthCalendarProps, MonthYearRange, MultiSelectOption, PageHeaderBack, PostalAddress, PostalAddressDraft, ProgressTone, RadioGroupOption, RadioGroupProps, RichTextEditorHandle, RichTextEditorProps, RichTextInsertAction, RichTextLinkPanelOptions, RichTextLinkTarget, RichTextViewProps, SaveResponse, SearchSelectOption, SegmentTracker, SegmentTrackerOptions, SegmentedControlOption, SignInPageCopy, SignInPageProps, SignOutPageCopy, SignOutPageProps, StatusIndicatorProps, StatusOption, SwatchProps, ThemeProviderProps, TimeEntryResponse, TimesheetApi, TimesheetContract, TimesheetEntry, TimesheetGridData, TimesheetHoliday, TimesheetNotice, TimesheetTableProps, TimesheetTimeOff, TimesheetViewMode, VideoSegment, VideoViewerProps, YearMonth };
+export { AccountCombobox, AccountMenu, AccountMenuItem, AccountMenuSeparator, AccountMenuThemeItem, AddressAutocomplete$1 as AddressAutocomplete, AddressAutocomplete as AddressCombobox, Alert, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger, AppLauncher, AppSidebar, AppSidebarGroup, AppSidebarItem, AppSidebarTrigger, Avatar, Badge, BarChart, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, CHART_GRID_COLOR, CHART_LABEL_STYLE, CHART_NEUTRAL_COLOR, CHART_SERIES_LIMIT, CHART_TICK_CATEGORY, CHART_TICK_VALUE, Card, CardHeader, CategoryChip, ChartCard, ChartDataTable, ChartEmpty, ChartLegend, ChartSkeleton, ChartSliceTooltipContent, ChartTooltipContent, Checkbox, CheckboxGroup, CommandGroup, CommandItem, CommandPalette, ConfirmProvider, DataTable, DateRangePicker, DayRangePicker, DefinitionItem, DefinitionList, Dialog, DialogBody, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DonutChart, DropdownMenu, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, EMPTY_POSTAL_ADDRESS, EmptyState, EventCalendar, FileInput, FileViewer, FileViewerPanel, FilterBar, FormField, HoverCard, HoverCardContent, HoverCardTrigger, Input, Label, LineChart, Money, MoneyInput, Monogram, MonthCalendar, MultiSelect, MultiStatusFilter, PageHeader, Pagination, Popover, PopoverAnchor, PopoverContent, PopoverTrigger, ProductMark, Progress, RadioGroup, RadioGroupItem, RichTextEditor, RichTextFormatting, RichTextView, ScrollArea, SearchSelect, SegmentedControl, Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue, Separator, Sheet, SheetBody, SheetClose, SheetContent, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, SignInPage, SignOutPage, Skeleton, Spinner, StatCard, StatusBadge, StatusIndicator, StructuredAddressInput, Swatch, Switch, Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Tag, TextLink, Textarea, Theme, ThemeProvider, ThemeToggle, TimesheetTable, ToastProvider, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, VideoViewer, WEEKDAY_LABELS, addDays, alertVariants, badgeVariants, buttonVariants, capSeries, cardVariants, compareMonths, createDefaultApi, createSegmentTracker, dateKey, daysInMonth, formatCalendarDate, formatChartValue, formatDateKey, isPostalAddressDraftComplete, isWeekend, monthLabel, monthOfKey, monthWeeks, nextDayRange, parseDateKey, parseGooglePlaceAddress, postalAddressFromDraft, postalAddressToDraft, resolveSeriesColors, seriesColor, shiftMonth, startOfWeek, toast, todayIn, useConfirm, useTheme, useToast, weekdayOf };
+export type { AccountMenuItemProps, AccountMenuProps, AccountOption, AddressComboboxProps, AddressComboboxStatus, AddressSuggestion, AddressSuggestionProvider, AppLauncherApp, AppLauncherLogos, AppLauncherProps, AppLauncherSection, AppSidebarGroupProps, AppSidebarIcon, AppSidebarItemProps, AppSidebarProps, AppSidebarTriggerProps, AvatarProps, BarChartProps, BreadcrumbLinkProps, CalendarDate, CardHeaderProps, CategoryChipProps, CategoryChipSegment, ChartCardProps, ChartDataTableProps, ChartDatum, ChartLegendItem, ChartLegendProps, ChartSeries, ChartStateProps, ChartTooltipContentProps, ChartTooltipContext, ChartTooltipEntry, ChartTooltipRenderer, ChartValueFormatter, CheckboxGroupOption, CheckboxGroupProps, ColumnDef, CommandFilter, ConfirmOptions, DataTableColumnMeta, DataTableFeatures, DayRange, DayRangePickerProps, DonutChartDatum, DonutChartProps, DonutTooltipContext, EventCalendarProps, ExpectedHoursResponse, FileInputProps, FileViewerFallback, FileViewerFallbackContent, FileViewerFallbackReason, FileViewerFallbackRequest, FileViewerPanelProps, FileViewerProps, HoverCardProps, LineChartProps, MonthCalendarProps, MonthYearRange, MultiSelectOption, PageHeaderBack, PostalAddress, PostalAddressDraft, ProgressTone, RadioGroupOption, RadioGroupProps, RichTextEditorHandle, RichTextEditorProps, RichTextInsertAction, RichTextLinkPanelOptions, RichTextLinkTarget, RichTextViewProps, SaveResponse, SearchSelectOption, SegmentTracker, SegmentTrackerOptions, SegmentedControlOption, SignInPageCopy, SignInPageProps, SignOutPageCopy, SignOutPageProps, StatusIndicatorProps, StatusOption, SwatchProps, ThemeProviderProps, TimeEntryResponse, TimesheetApi, TimesheetContract, TimesheetEntry, TimesheetGridData, TimesheetHoliday, TimesheetNotice, TimesheetTableProps, TimesheetTimeOff, TimesheetViewMode, VideoSegment, VideoViewerProps, YearMonth };
