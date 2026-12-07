@@ -17,6 +17,17 @@ describe("Checkbox", () => {
     expect(checkbox).toHaveAttribute("data-state", "checked");
   });
 
+  it.each([
+    [true, "checked"],
+    ["indeterminate", "indeterminate"],
+  ] as const)("uses a white check on a solid accent fill when checked is %s", (checked, state) => {
+    render(<Checkbox aria-label="Accept" checked={checked} />);
+    const checkbox = screen.getByRole("checkbox", { name: "Accept" });
+    expect(checkbox).toHaveAttribute("data-state", state);
+    expect(checkbox).toHaveClass(`data-[state=${state}]:bg-accent-solid`, "text-accent-solid-foreground");
+    expect(checkbox.querySelector("svg")).toHaveAttribute("stroke", "currentColor");
+  });
+
   it("fires onCheckedChange with the new state", () => {
     const onCheckedChange = vi.fn();
     render(<Checkbox aria-label="Accept" onCheckedChange={onCheckedChange} />);

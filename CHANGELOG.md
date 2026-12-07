@@ -8,6 +8,12 @@ Each entry corresponds to a published version. When you bump the version in
 `package.json`, add a matching `## [x.y.z]` section here — the publish workflow
 uses it as the GitHub Release notes.
 
+## [2.3.2] - 2026-12-07
+
+### Fixed
+
+- Checked and mixed checkboxes, selected radio buttons, switches in the on state, selected segments, product initials, and today's event-calendar marker use white foregrounds on the same deep orange as the primary button in both themes.
+
 ## [2.3.1] - 2026-12-07
 
 ### Fixed

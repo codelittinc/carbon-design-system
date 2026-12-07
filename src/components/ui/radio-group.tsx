@@ -17,12 +17,12 @@ const RadioGroupItem = forwardRef<
   <RadioGroupPrimitive.Item
     ref={ref}
     className={cn(
-      "peer inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-border bg-surface-raised transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent",
+      "peer inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-border bg-surface-raised transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent-solid data-[state=checked]:bg-accent-solid",
       className,
     )}
     {...props}
   >
-    <RadioGroupPrimitive.Indicator className="h-2 w-2 rounded-full bg-accent" />
+    <RadioGroupPrimitive.Indicator className="h-2 w-2 rounded-full bg-accent-solid-foreground" />
   </RadioGroupPrimitive.Item>
 ));
 RadioGroupItem.displayName = "RadioGroupItem";

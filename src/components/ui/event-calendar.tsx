@@ -121,7 +121,7 @@ export function EventCalendar<T>({
                     className={cn(
                       "flex h-5 w-5 items-center justify-center rounded-full text-xs tabular-nums",
                       isToday
-                        ? "bg-accent font-semibold text-accent-foreground"
+                        ? "bg-accent-solid font-semibold text-accent-solid-foreground"
                         : "font-medium text-text-secondary",
                     )}
                   >
