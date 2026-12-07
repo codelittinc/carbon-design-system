@@ -99,6 +99,11 @@
   --color-accent-hover: var(--color-amber-400);
   --color-accent-muted: var(--color-amber-900);
 
+  /* Primary button colors keep white labels readable in both themes. */
+  --color-button-primary: var(--color-amber-700);
+  --color-button-primary-hover: #92400e;
+  --color-button-primary-foreground: #ffffff;
+
   /*
    * ── Adaptive foreground tokens ──
    * Readable text colors for accent + status, tuned per theme below. Dark values

@@ -726,7 +726,7 @@ var buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-accent text-accent-foreground hover:bg-accent-hover",
+        default: "bg-[var(--color-button-primary,var(--color-accent))] text-[color:var(--color-button-primary-foreground,var(--color-accent-foreground))] hover:bg-[var(--color-button-primary-hover,var(--color-accent-hover))]",
         destructive: destructiveSolidClass,
         outline: "border border-border bg-transparent text-text-primary hover:bg-surface-overlay",
         ghost: "text-text-secondary hover:bg-surface-overlay hover:text-text-primary",
