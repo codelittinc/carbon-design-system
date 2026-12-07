@@ -112,7 +112,7 @@ export function SegmentedControl({
               "min-w-max flex-1 rounded",
               sizeClasses[size],
               // Selected is the solid accent, and stays it on hover.
-              selected && "bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground",
+              selected && "bg-accent-solid text-accent-solid-foreground hover:bg-accent-solid hover:text-accent-solid-foreground",
             )}
           >
             {option.label}

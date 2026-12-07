@@ -39,7 +39,7 @@ describe("AppSidebar layout", () => {
     expect(screen.getByText("Gatekeeper")).not.toHaveClass("sr-only");
     rerender(<Sidebar collapsed />);
     expect(screen.getByText("Gatekeeper")).toHaveClass("sr-only");
-    expect(screen.getByText("G")).toHaveClass("bg-accent");
+    expect(screen.getByText("G")).toHaveClass("bg-accent-solid");
   });
 });
 

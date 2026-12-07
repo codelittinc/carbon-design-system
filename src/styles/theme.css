@@ -99,10 +99,14 @@
   --color-accent-hover: var(--color-amber-400);
   --color-accent-muted: var(--color-amber-900);
 
-  /* Primary button colors keep white labels readable in both themes. */
-  --color-button-primary: var(--color-amber-700);
+  /* Solid accent fills for white labels and indicators in both themes. */
+  --color-accent-solid: var(--color-amber-700);
+  --color-accent-solid-foreground: #ffffff;
+
+  /* Primary buttons can override the shared solid accent colors. */
+  --color-button-primary: var(--color-accent-solid);
   --color-button-primary-hover: #92400e;
-  --color-button-primary-foreground: #ffffff;
+  --color-button-primary-foreground: var(--color-accent-solid-foreground);
 
   /*
    * ── Adaptive foreground tokens ──
@@ -114,9 +118,9 @@
    * warning-text is yellow, not the accent's amber: a caution must not read as
    * "highlighted", so the two stay apart even though both are warm.
    *
-   * accent-foreground is the text ON a solid accent fill (bg-accent): carbon-950
-   * in both themes. On light's amber-600 it is 6.24:1 (9.26:1 on the amber-500
-   * hover); white there was 3.19:1 (2.15:1 on hover) and failed AA.
+   * accent-foreground pairs with the brighter bg-accent utility for consumers
+   * using that fill. Pair white content with bg-accent-solid and
+   * text-accent-solid-foreground.
    */
   --color-accent-foreground: var(--color-carbon-950);
   --color-accent-text: var(--color-amber-400);

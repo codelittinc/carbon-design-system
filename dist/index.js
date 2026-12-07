@@ -1410,7 +1410,7 @@ function SegmentedControl({
                 "min-w-max flex-1 rounded",
                 sizeClasses2[size],
                 // Selected is the solid accent, and stays it on hover.
-                selected && "bg-accent text-accent-foreground hover:bg-accent hover:text-accent-foreground"
+                selected && "bg-accent-solid text-accent-solid-foreground hover:bg-accent-solid hover:text-accent-solid-foreground"
               ),
               children: option.label
             },
@@ -1809,7 +1809,7 @@ function ProductMark({
       "span",
       {
         "aria-hidden": "true",
-        className: "flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent text-sm font-bold text-accent-foreground",
+        className: "flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent-solid text-sm font-bold text-accent-solid-foreground",
         children: (initial2 ?? name.charAt(0)).toUpperCase()
       }
     ),
@@ -2392,7 +2392,8 @@ var Checkbox = forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   {
     ref,
     className: cn(
-      "peer h-4 w-4 shrink-0 rounded border border-border bg-surface-raised transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent data-[state=checked]:bg-accent data-[state=checked]:text-accent-foreground",
+      "peer h-4 w-4 shrink-0 rounded border border-border bg-surface-raised text-accent-solid-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50",
+      "data-[state=checked]:border-accent-solid data-[state=checked]:bg-accent-solid data-[state=indeterminate]:border-accent-solid data-[state=indeterminate]:bg-accent-solid",
       className
     ),
     ...props,
@@ -2479,11 +2480,11 @@ var RadioGroupItem = forwardRef(({ className, ...props }, ref) => /* @__PURE__ *
   {
     ref,
     className: cn(
-      "peer inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-border bg-surface-raised transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent",
+      "peer inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-border bg-surface-raised transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:border-accent-solid data-[state=checked]:bg-accent-solid",
       className
     ),
     ...props,
-    children: /* @__PURE__ */ jsx(RadioGroupPrimitive.Indicator, { className: "h-2 w-2 rounded-full bg-accent" })
+    children: /* @__PURE__ */ jsx(RadioGroupPrimitive.Indicator, { className: "h-2 w-2 rounded-full bg-accent-solid-foreground" })
   }
 ));
 RadioGroupItem.displayName = "RadioGroupItem";
@@ -2842,7 +2843,7 @@ var Switch = forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   {
     ref,
     className: cn(
-      "peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-accent data-[state=unchecked]:bg-border",
+      "peer inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/50 disabled:cursor-not-allowed disabled:opacity-50 data-[state=checked]:bg-accent-solid data-[state=unchecked]:bg-border",
       className
     ),
     ...props,
@@ -2850,7 +2851,7 @@ var Switch = forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
       SwitchPrimitive.Thumb,
       {
         className: cn(
-          "pointer-events-none block h-4 w-4 rounded-full bg-carbon-50 shadow-sm transition-transform data-[state=checked]:translate-x-4 data-[state=unchecked]:translate-x-0"
+          "pointer-events-none block h-4 w-4 rounded-full bg-carbon-50 shadow-sm transition-transform data-[state=checked]:translate-x-4 data-[state=checked]:bg-accent-solid-foreground data-[state=unchecked]:translate-x-0"
         )
       }
     )
@@ -6715,7 +6716,7 @@ function EventCalendar({
                 {
                   className: cn(
                     "flex h-5 w-5 items-center justify-center rounded-full text-xs tabular-nums",
-                    isToday ? "bg-accent font-semibold text-accent-foreground" : "font-medium text-text-secondary"
+                    isToday ? "bg-accent-solid font-semibold text-accent-solid-foreground" : "font-medium text-text-secondary"
                   ),
                   children: cell.day
                 }

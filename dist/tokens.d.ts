@@ -56,6 +56,8 @@ declare const colorTokens: {
         readonly accent: "#f59e0b";
         readonly "accent-hover": "#fbbf24";
         readonly "accent-muted": "#451a03";
+        readonly "accent-solid": "#b45309";
+        readonly "accent-solid-foreground": "#ffffff";
         readonly "button-primary": "#b45309";
         readonly "button-primary-hover": "#92400e";
         readonly "button-primary-foreground": "#ffffff";
@@ -141,6 +143,8 @@ declare const colorTokens: {
         readonly accent: "#d97706";
         readonly "accent-hover": "#f59e0b";
         readonly "accent-muted": "#fef3c7";
+        readonly "accent-solid": "#b45309";
+        readonly "accent-solid-foreground": "#ffffff";
         readonly "button-primary": "#b45309";
         readonly "button-primary-hover": "#92400e";
         readonly "button-primary-foreground": "#ffffff";

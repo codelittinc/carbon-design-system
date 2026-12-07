@@ -33,7 +33,7 @@ export function ProductMark({
     <span className={cn("inline-flex items-center gap-2", className)}>
       <span
         aria-hidden="true"
-        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent text-sm font-bold text-accent-foreground"
+        className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-accent-solid text-sm font-bold text-accent-solid-foreground"
       >
         {(initial ?? name.charAt(0)).toUpperCase()}
       </span>

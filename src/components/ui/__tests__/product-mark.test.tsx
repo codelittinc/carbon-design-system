@@ -7,7 +7,7 @@ describe("ProductMark", () => {
     const { container } = render(<ProductMark name="Reimbursements" />);
     const square = container.querySelector('[aria-hidden="true"]');
     expect(square).toHaveTextContent("R");
-    expect(square).toHaveClass("bg-accent", "text-accent-foreground");
+    expect(square).toHaveClass("bg-accent-solid", "text-accent-solid-foreground");
     expect(screen.getByText("Reimbursements")).not.toHaveClass("sr-only");
   });
 
