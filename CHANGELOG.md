@@ -8,6 +8,12 @@ Each entry corresponds to a published version. When you bump the version in
 `package.json`, add a matching `## [x.y.z]` section here — the publish workflow
 uses it as the GitHub Release notes.
 
+## [2.3.1] - 2026-12-07
+
+### Fixed
+
+- The primary button uses white text on deeper orange backgrounds in light and dark mode, with WCAG AA text contrast at rest and on hover.
+
 ## [2.3.0] - 2026-12-02
 
 ### Added

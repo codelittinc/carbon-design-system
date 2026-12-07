@@ -8,8 +8,11 @@ describe("Button", () => {
   it("applies the default variant and size classes when none are passed", () => {
     render(<Button>Save</Button>);
     const button = screen.getByRole("button", { name: "Save" });
-    // default variant
-    expect(button).toHaveClass("bg-accent");
+    expect(button).toHaveClass(
+      "bg-[var(--color-button-primary,var(--color-accent))]",
+      "text-[color:var(--color-button-primary-foreground,var(--color-accent-foreground))]",
+      "hover:bg-[var(--color-button-primary-hover,var(--color-accent-hover))]",
+    );
     // default size
     expect(button).toHaveClass("h-8");
   });
@@ -69,14 +72,14 @@ describe("Button", () => {
     render(<Button asChild>{lazyChild}</Button>);
     const link = screen.getByRole("link", { name: "Add stages" });
     expect(link).toHaveAttribute("href", "/positions/1");
-    expect(link).toHaveClass("bg-accent");
+    expect(link).toHaveClass("bg-[var(--color-button-primary,var(--color-accent))]");
   });
 
   it("forwards className alongside the variant classes", () => {
     render(<Button className="custom-class">Styled</Button>);
     const button = screen.getByRole("button", { name: "Styled" });
     expect(button).toHaveClass("custom-class");
-    expect(button).toHaveClass("bg-accent");
+    expect(button).toHaveClass("bg-[var(--color-button-primary,var(--color-accent))]");
   });
 
   it("forwards the ref to the underlying button element", () => {

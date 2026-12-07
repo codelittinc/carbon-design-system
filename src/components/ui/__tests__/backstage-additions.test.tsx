@@ -253,7 +253,9 @@ describe("AlertDialogAction tone", () => {
       </AlertDialog>,
     );
     expect(screen.getByRole("button", { name: "Delete" })).toHaveClass(SOLID_DESTRUCTIVE);
-    expect(screen.getByRole("button", { name: "Keep" })).toHaveClass("bg-accent");
+    expect(screen.getByRole("button", { name: "Keep" })).toHaveClass(
+      "bg-[var(--color-button-primary,var(--color-accent))]",
+    );
     expect(screen.getByRole("button", { name: "Keep" })).not.toHaveClass(SOLID_DESTRUCTIVE);
   });
 });
