@@ -13,7 +13,11 @@ proto.setPointerCapture ??= () => {};
 proto.releasePointerCapture ??= () => {};
 proto.scrollIntoView ??= () => {};
 
-if (typeof window.matchMedia !== "function") {
+// Always replaced, not only when missing: jsdom 31.1 ships a real matchMedia
+// that evaluates queries against its 1024px window, so `(min-width: 768px)`
+// would match and every component would render its desktop layout. Tests
+// assume a phone-width viewport and stub a wider one where they need it.
+{
   window.matchMedia = ((query: string) => ({
     matches: false,
     media: query,
