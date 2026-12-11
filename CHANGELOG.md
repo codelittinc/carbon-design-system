@@ -8,6 +8,13 @@ Each entry corresponds to a published version. When you bump the version in
 `package.json`, add a matching `## [x.y.z]` section here — the publish workflow
 uses it as the GitHub Release notes.
 
+## [2.3.3] - 2026-12-11
+
+### Changed
+
+- Runtime dependencies moved to their latest patch and minor versions: Radix UI primitives (e.g. `@radix-ui/react-dialog` 1.3.4, `@radix-ui/react-select` 2.4.4, `@radix-ui/react-radio-group` 1.5.4), TipTap 3.35.2, `lucide-react` 1.89, `recharts` 3.11.3 and `tailwind-merge` 3.7.3. No component API changes.
+- Development tooling upgraded: Storybook 11, Vite 8.4, Vitest 5.1.2, jsdom 31.1 and pnpm 12.29. None of it ships to apps.
+
 ## [2.3.2] - 2026-12-07
 
 ### Fixed
