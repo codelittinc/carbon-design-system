@@ -20,15 +20,15 @@ jobs:
       contents: write # create the git tag + GitHub Release
       packages: write # publish to GitHub Packages
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Version comes from package.json's `packageManager` field; do not also set
       # `version` here or action-setup errors on the duplicate.
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
+          node-version: 26
           registry-url: https://npm.pkg.github.com
           scope: "@codelittinc"
           cache: pnpm
