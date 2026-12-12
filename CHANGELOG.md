@@ -8,6 +8,14 @@ Each entry corresponds to a published version. When you bump the version in
 `package.json`, add a matching `## [x.y.z]` section here — the publish workflow
 uses it as the GitHub Release notes.
 
+## [2.3.4] - 2026-12-12
+
+### Changed
+
+- `lucide-react` updated to 1.90. No component API changes.
+- Built, tested and hosted on Node 26 (the current LTS): CI, the publish workflow and the Storybook server image now use Node 26. The package still supports Node 22 and later (`engines` is unchanged).
+- Development tooling updated to the latest patch releases (Storybook 11.0.5, Clerk, jsdom 31.2). None of it ships to apps.
+
 ## [2.3.3] - 2026-12-11
 
 ### Changed
